@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Informasi Ibadah Masjid</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="brand">
+        <span class="brand-badge">Bidang Ibadah</span>
+        <h1 id="nama-masjid">Masjid Perumahan</h1>
+        <p id="lokasi-masjid" class="muted">Lingkungan Perumahan</p>
+      </div>
+      <div class="meta-periode">
+        <span id="label-periode" class="periode-pill">Periode Aktif</span>
+        <small id="tanggal-hari-ini" class="muted"></small>
+      </div>
+    </div>
+
+    <nav class="main-nav" aria-label="Navigasi utama">
+      <div class="container nav-list">
+        <button type="button" class="nav-btn active" data-target="sec-ibadah">Bidang Ibadah</button>
+        <button type="button" class="nav-btn" data-target="sec-profil">Sejarah &amp; Pengurus</button>
+        <button type="button" class="nav-btn" data-target="sec-kegiatan">Kegiatan Masjid</button>
+      </div>
+    </nav>
+  </header>
+
+  <main class="container main-content">
+    <!-- Pengumuman Insidental (muncul hanya jika aktif) -->
+    <section id="pengumuman-box" class="pengumuman-card hidden" aria-live="polite">
+      <div class="pengumuman-tag">Pengumuman Ibadah</div>
+      <h2 id="pengumuman-judul"></h2>
+      <p id="pengumuman-isi"></p>
+    </section>
+
+    <!-- FASE 1: BIDANG IBADAH -->
+    <div id="sec-ibadah" class="tab-panel active">
+      <!-- Sorotan Cepat: Jum'at Terdekat & Rawatib Hari Ini -->
+      <section class="sorotan-grid" aria-label="Sorotan cepat ibadah">
+        <article class="card highlight-card">
+          <div class="card-head">
+            <h2>Sholat Jum'at Terdekat</h2>
+            <span id="jumat-terdekat-tgl" class="chip"></span>
+          </div>
+          <div id="jumat-terdekat-body" class="sorotan-body"></div>
+        </article>
+
+        <article class="card">
+          <div class="card-head">
+            <h2>Petugas Rawatib</h2>
+            <span id="rawatib-hari-ini-tgl" class="chip chip-soft"></span>
+          </div>
+          <div id="rawatib-hari-ini-body" class="rawatib-today-list"></div>
+        </article>
+      </section>
+
+      <!-- Jadwal Petugas Sholat Jum'at 1 Bulan -->
+      <section class="card section-block">
+        <div class="section-head">
+          <div>
+            <h2>Jadwal Petugas Sholat Jum'at (1 Bulan)</h2>
+            <p class="muted">Khatib, Imam, dan Muadzin pekan berjalan &amp; bulan ini</p>
+          </div>
+        </div>
+        <div id="list-jumat-bulanan" class="jumat-list"></div>
+      </section>
+
+      <!-- Jadwal Imam & Muadzin Rawatib 1 Bulan -->
+      <section class="card section-block">
+        <div class="section-head">
+          <div>
+            <h2>Jadwal Imam &amp; Muadzin Rawatib (1 Bulan)</h2>
+            <p class="muted">Pilih pekan agar nyaman dibaca di HP, atau tampilkan semua</p>
+          </div>
+        </div>
+
+        <div id="filter-pekan" class="filter-bar" role="tablist" aria-label="Filter pekan rawatib"></div>
+        <div id="list-rawatib-bulanan" class="rawatib-month-grid"></div>
+      </section>
+    </div>
+
+    <!-- PERSIAPAN FASE 2: SEJARAH & PENGURUS -->
+    <section id="sec-profil" class="tab-panel card placeholder-panel">
+      <h2>Sejarah &amp; Struktur Pengurus</h2>
+      <p class="muted">
+        Bagian ini disiapkan untuk Fase 2: sejarah berdirinya masjid serta daftar lengkap pengurus DKM beserta jabatan dan bidang tugasnya.
+      </p>
+    </section>
+
+    <!-- PERSIAPAN FASE 2: KEGIATAN MASJID -->
+    <section id="sec-kegiatan" class="tab-panel card placeholder-panel">
+      <h2>Kegiatan Masjid</h2>
+      <p class="muted">
+        Bagian ini disiapkan untuk Fase 2: agenda majelis taklim, bakti sosial, dan program kemasyarakatan masjid secara luas.
+      </p>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p id="footer-info" class="muted">Bidang Ibadah Masjid</p>
+      <small class="muted">Diperbarui berkala oleh pengurus bidang ibadah</small>
+    </div>
+  </footer>
+
+  <script src="data-ibadah.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

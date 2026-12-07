@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Jam Masjid & Waktu Sholat - TV Display</title>
+  <style>
+    :root {
+      --bg-base: #071021;
+      --bg-elevated: #0d1b2e;
+      --card-bg: rgba(15, 23, 42, 0.82);
+      --card-active-bg: rgba(6, 78, 59, 0.78);
+      --bar-bg: rgba(7, 16, 33, 0.90);
+      --border-subtle: rgba(148, 163, 184, 0.22);
+      --emerald: #34d399;
+      --emerald-deep: #10b981;
+      --gold: #fbbf24;
+      --text-primary: #f8fafc;
+      --text-secondary: #cbd5e1;
+      --text-muted: #94a3b8;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      color: var(--text-primary);
+      background-color: var(--bg-base);
+    }
+
+    /* BACKGROUND SENADA TV.HTML + FOTO BG-MASJID */
+    .tv-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      background-color: var(--bg-base);
+      background-image:
+        radial-gradient(circle at 15% 12%, rgba(16, 185, 129, 0.16), transparent 45%),
+        radial-gradient(circle at 85% 85%, rgba(251, 191, 36, 0.09), transparent 45%),
+        linear-gradient(180deg, rgba(7, 16, 33, 0.76) 0%, rgba(10, 22, 41, 0.88) 100%),
+        var(--bg-img, url("./img/bg-masjid.jpg"));
+      background-position: center;
+      background-size: cover;
+      background-repeat: no-repeat;
+    }
+
+    .tv-layout {
+      position: relative;
+      z-index: 1;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    /* RUNNING TEXT BESAR & PELAN (TANPA NAMA MASJID) */
+    .marquee-bar {
+      height: 76px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      overflow: hidden;
+      background: linear-gradient(90deg, rgba(6, 78, 59, 0.92), rgba(15, 23, 42, 0.94), rgba(6, 78, 59, 0.92));
+      border-bottom: 2px solid rgba(52, 211, 153, 0.45);
+      box-shadow: 0 6px 24px rgba(0, 0, 0, 0.35);
+    }
+
+    .marquee-track {
+      display: inline-block;
+      white-space: nowrap;
+      padding-left: 100%;
+      animation: marqueeScroll 50s linear infinite;
+      font-size: 1.85rem;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      color: var(--gold);
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
+    }
+
+    @keyframes marqueeScroll {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-100%); }
+    }
+
+    /* KONTEN UTAMA: NAMA MASJID DI ATAS, KARTU SHOLAT DITARIK KE BAWAH */
+    .main-stage {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 18px 36px 22px;
+      max-width: 1640px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    /* PANEL HEADER IDENTITAS MASJID & TANGGAL (TEPAT DI BAWAH RUNNING TEXT) */
+    .top-panel {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      background: var(--card-bg);
+      border: 1px solid var(--border-subtle);
+      border-top: 4px solid var(--emerald-deep);
+      border-radius: 22px;
+      padding: 18px 30px;
+      backdrop-filter: blur(12px);
+      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.32);
+    }
+
+    .mosque-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--emerald);
+      background: rgba(16, 185, 129, 0.14);
+      border: 1px solid rgba(52, 211, 153, 0.35);
+      margin-bottom: 8px;
+    }
+
+    .mosque-title {
+      font-size: 1.95rem;
+      line-height: 1.15;
+      font-weight: 900;
+      letter-spacing: 0.02em;
+      color: var(--text-primary);
+    }
+
+    .mosque-address {
+      font-size: 0.95rem;
+      font-weight: 500;
+      color: var(--text-secondary);
+      margin-top: 5px;
+    }
+
+    .date-wrap {
+      text-align: right;
+    }
+
+    .location-label {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: var(--gold);
+    }
+
+    .gregorian-date {
+      font-size: 1.05rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-top: 3px;
+    }
+
+    .hijri-date {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--emerald);
+      margin-top: 4px;
+    }
+
+    /* 6 KARTU WAKTU SHOLAT (DITARIK KE BAWAH TEPAT DI ATAS FOOTER) */
+    .prayers-grid {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 18px;
+      margin-top: auto;
+    }
+
+    .prayer-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border-subtle);
+      border-top: 4px solid rgba(52, 211, 153, 0.55);
+      border-radius: 20px;
+      padding: 20px 14px;
+      text-align: center;
+      backdrop-filter: blur(12px);
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.28);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 196px;
+      transition: transform 0.3s ease, border-color 0.3s ease, background 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .prayer-name {
+      font-size: 1.1rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--emerald);
+    }
+
+    .prayer-time {
+      font-size: 2.85rem;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+      margin: 10px 0;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .prayer-countdown {
+      min-height: 36px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 4px 14px;
+      border-radius: 999px;
+      font-size: 1.05rem;
+      font-weight: 800;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      color: transparent;
+      background: transparent;
+    }
+
+    .prayer-card.is-next {
+      background: var(--card-active-bg);
+      border-color: rgba(52, 211, 153, 0.85);
+      border-top: 4px solid var(--gold);
+      transform: translateY(-5px);
+      box-shadow: 0 16px 34px rgba(16, 185, 129, 0.26);
+    }
+
+    .prayer-card.is-next .prayer-name {
+      color: var(--gold);
+    }
+
+    .prayer-card.is-next .prayer-countdown,
+    .prayer-countdown.is-active {
+      color: var(--text-primary);
+      background: rgba(7, 16, 33, 0.72);
+      border: 1px solid rgba(52, 211, 153, 0.5);
+    }
+
+    /* FOOTER JAM DIGITAL & HADIST */
+    .bottom-bar {
+      min-height: 116px;
+      flex-shrink: 0;
+      padding: 16px 36px;
+      background: var(--bar-bg);
+      border-top: 1px solid var(--border-subtle);
+      backdrop-filter: blur(14px);
+      box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.32);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 28px;
+    }
+
+    .digital-clock {
+      font-size: 3.4rem;
+      font-weight: 900;
+      line-height: 1;
+      color: var(--gold);
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid rgba(251, 191, 36, 0.35);
+      border-radius: 16px;
+      padding: 14px 24px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .hadith-box {
+      flex: 1;
+      min-width: 0;
+      padding-left: 24px;
+      border-left: 4px solid var(--emerald-deep);
+    }
+
+    .hadith-label {
+      font-size: 0.78rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      color: var(--emerald);
+      margin-bottom: 4px;
+    }
+
+    #hadith-text {
+      font-size: 1.4rem;
+      font-weight: 500;
+      font-style: italic;
+      line-height: 1.35;
+      color: var(--text-primary);
+      transition: opacity 0.35s ease;
+    }
+
+    @media (max-width: 1100px) {
+      .marquee-track {
+        font-size: 1.45rem;
+      }
+      .prayers-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+      .digital-clock {
+        font-size: 2.3rem;
+        padding: 10px 18px;
+      }
+      #hadith-text {
+        font-size: 1.15rem;
+      }
+    }
+
+    @media (max-width: 700px) {
+      html, body {
+        overflow: auto;
+        height: auto;
+      }
+      .tv-layout {
+        height: auto;
+        min-height: 100vh;
+      }
+      .main-stage {
+        gap: 28px;
+      }
+      .marquee-bar {
+        height: 62px;
+      }
+      .marquee-track {
+        font-size: 1.2rem;
+      }
+      .prayers-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .date-wrap {
+        text-align: left;
+      }
+      .bottom-bar {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+      .hadith-box {
+        border-left: 0;
+        border-top: 3px solid var(--emerald-deep);
+        padding-left: 0;
+        padding-top: 12px;
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="tv-bg" class="tv-bg"></div>
+
+  <div class="tv-layout">
+    <!-- RUNNING TEXT BESAR & PELAN (HANYA PESAN & IMBAUAN) -->
+    <div class="marquee-bar">
+      <div class="marquee-track">
+        Mohon luruskan dan rapatkan shaf sebelum sholat berjamaah &nbsp; ✦ &nbsp; Mohon aktifkan mode senyap / matikan nada dering ponsel selama berada di area masjid &nbsp; ✦ &nbsp; Mari makmurkan masjid dengan sholat berjamaah tepat waktu
+      </div>
+    </div>
+
+    <!-- KONTEN UTAMA: NAMA MASJID DI ATAS, KARTU SHOLAT DI BAWAH -->
+    <main class="main-stage">
+      <section class="top-panel">
+        <div>
+          <div class="mosque-badge">Informasi Waktu Sholat &amp; Hitung Mundur</div>
+          <h1 class="mosque-title">Masjid Al-Iman • Perumahan Permata Wisata</h1>
+          <p class="mosque-address">Cimuning, Mustika Jaya, Kota Bekasi, Jawa Barat</p>
+        </div>
+        <div class="date-wrap">
+          <div class="location-label">Waktu Sholat Bekasi &amp; Sekitarnya</div>
+          <div id="date-display" class="gregorian-date"></div>
+          <div id="hijri-display" class="hijri-date"></div>
+        </div>
+      </section>
+
+      <section id="prayer-cards" class="prayers-grid"></section>
+    </main>
+
+    <!-- JAM DIGITAL & HADIST -->
+    <footer class="bottom-bar">
+      <div id="digital-clock" class="digital-clock">00:00:00</div>
+      <div class="hadith-box">
+        <div class="hadith-label">Mutiara Hadist</div>
+        <p id="hadith-text">Memuat hadist...</p>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    const PRAYER_NAMES = {
+      Fajr: "Subuh",
+      Sunrise: "Syuruq",
+      Dhuhr: "Dzuhur",
+      Asr: "Ashar",
+      Maghrib: "Maghrib",
+      Isha: "Isya"
+    };
+
+    const ADJUSTMENTS = {
+      Fajr: -18,
+      Sunrise: -3,
+      Dhuhr: 4,
+      Asr: 3,
+      Maghrib: 3,
+      Isha: 16
+    };
+
+    (function resolveBackgroundImage() {
+      const candidates = [
+        "./img/bg-masjid.jpg",
+        "./img/bg-masjid.png",
+        "./img/bg-masjid.jpeg",
+        "./img/mosque1.png"
+      ];
+      const bgEl = document.getElementById("tv-bg");
+      if (!bgEl) return;
+
+      function tryNext(idx) {
+        if (idx >= candidates.length) return;
+        const probe = new Image();
+        probe.onload = () => {
+          bgEl.style.setProperty("--bg-img", `url("${candidates[idx]}")`);
+        };
+        probe.onerror = () => tryNext(idx + 1);
+        probe.src = `${candidates[idx]}?v=${Date.now()}`;
+      }
+
+      tryNext(0);
+    })();
+
+    function getHijriDate(date) {
+      let day = date.getDate();
+      let month = date.getMonth() + 1;
+      let year = date.getFullYear();
+      if (month < 3) {
+        year -= 1;
+        month += 12;
+      }
+      const a = Math.floor(year / 100);
+      const b = 2 - a + Math.floor(a / 4);
+      const jd =
+        Math.floor(365.25 * (year + 4716)) +
+        Math.floor(30.6001 * (month + 1)) +
+        day +
+        b -
+        1524;
+
+      const ijd = jd + 1;
+      let z = ijd - 1948440;
+      const cyc = Math.floor(z / 10631);
+      z = z % 10631;
+      const yH = Math.floor(z / 354.366);
+      z = Math.floor(z - yH * 354.366);
+      const mH = Math.floor((z + 28.5001) / 29.5);
+      const dH = Math.floor(z - mH * 29.5 + 30.6);
+
+      let finalYear = Math.floor(yH + cyc * 30 + 1);
+      let finalMonthIdx = mH - 1;
+      let finalDay = dH;
+
+      if (finalDay > 30) {
+        finalDay = 1;
+        finalMonthIdx += 1;
+        if (finalMonthIdx > 11) {
+          finalMonthIdx = 0;
+          finalYear += 1;
+        }
+      }
+
+      if (finalMonthIdx < 0) finalMonthIdx = 0;
+      if (finalMonthIdx > 11) finalMonthIdx = 11;
+
+      const bulan = [
+        "Muharram",
+        "Safar",
+        "Rabi'ul Awwal",
+        "Rabi'ul Akhir",
+        "Jumadil Awwal",
+        "Jumadil Akhir",
+        "Rajab",
+        "Sya'ban",
+        "Ramadhan",
+        "Syawal",
+        "Dzulqo'dah",
+        "Dzulhijjah"
+      ];
+
+      return `${finalDay} ${bulan[finalMonthIdx]} ${finalYear} H`;
+    }
+
+    function updateDateTime() {
+      const now = new Date();
+      document.getElementById("digital-clock").textContent = now.toLocaleTimeString("en-GB");
+      document.getElementById("date-display").textContent = now.toLocaleDateString("id-ID", {
+        weekday: "long",
+        year: "numeric",
+        month: "long",
+        day: "numeric"
+      });
+      document.getElementById("hijri-display").textContent = getHijriDate(now);
+    }
+
+    async function getPrayers() {
+      try {
+        const res = await fetch(
+          "https://api.aladhan.com/v1/timings?latitude=-6.2772&longitude=107.0452&method=99&fajr=20&isha=11"
+        );
+        const json = await res.json();
+        const timings = json.data.timings;
+        const finalJadwal = {};
+        let html = "";
+
+        Object.keys(PRAYER_NAMES).forEach((key) => {
+          const [h, m] = timings[key].split(":").map(Number);
+          const d = new Date();
+          d.setHours(h, m + ADJUSTMENTS[key]);
+          const timeStr = d.toTimeString().slice(0, 5);
+          const label = PRAYER_NAMES[key];
+          finalJadwal[label] = timeStr;
+
+          html += `
+            <div class="prayer-card" data-sholat="${label}">
+              <div class="prayer-name">${label}</div>
+              <div class="prayer-time">${timeStr}</div>
+              <div class="prayer-countdown" id="timer-${label}"></div>
+            </div>`;
+        });
+
+        document.getElementById("prayer-cards").innerHTML = html;
+        localStorage.setItem("jadwalSholat", JSON.stringify(finalJadwal));
+        checkStatus();
+      } catch (err) {
+        console.error(err);
+      }
+    }
+
+    function checkStatus() {
+      const jadwal = JSON.parse(localStorage.getItem("jadwalSholat"));
+      if (!jadwal) return;
+
+      const now = new Date();
+      const nowStr = now.toTimeString().slice(0, 5);
+      const nowMins = now.getHours() * 60 + now.getMinutes();
+      const nowSecs = now.getHours() * 3600 + now.getMinutes() * 60 + now.getSeconds();
+
+      let next = "Subuh";
+
+      for (const [name, time] of Object.entries(jadwal)) {
+        const [h, m] = time.split(":").map(Number);
+        if (nowStr === time && name !== "Syuruq") {
+          window.location.href = "./iqomah.html";
+          return;
+        }
+        if (h * 60 + m > nowMins) {
+          next = name;
+          break;
+        }
+      }
+
+      Object.entries(jadwal).forEach(([name, time]) => {
+        const timerEl = document.getElementById(`timer-${name}`);
+        if (!timerEl) return;
+
+        if (name === next) {
+          const [h, m] = time.split(":").map(Number);
+          let targetSecs = h * 3600 + m * 60;
+          if (targetSecs < nowSecs) {
+            targetSecs += 24 * 3600;
+          }
+
+          const diffSecs = targetSecs - nowSecs;
+          const diffH = Math.floor(diffSecs / 3600);
+          const diffM = Math.floor((diffSecs % 3600) / 60);
+          const diffS = diffSecs % 60;
+
+          timerEl.textContent =
+            diffH > 0
+              ? `-${String(diffH).padStart(2, "0")}:${String(diffM).padStart(2, "0")}:${String(diffS).padStart(2, "0")}`
+              : `-${String(diffM).padStart(2, "0")}:${String(diffS).padStart(2, "0")}`;
+          timerEl.classList.add("is-active");
+        } else {
+          timerEl.textContent = "";
+          timerEl.classList.remove("is-active");
+        }
+      });
+
+      document
+        .querySelectorAll(".prayer-card")
+        .forEach((c) => c.classList.toggle("is-next", c.dataset.sholat === next));
+    }
+
+    const listHadist = [
+      "Sebaik-baik manusia adalah yang paling bermanfaat bagi manusia lainnya. (HR. Ahmad)",
+      "Senyummu di depan saudaramu adalah sedekah bagimu. (HR. Tirmidzi)",
+      "Luruskan dan rapatkan shaf sebelum memulai sholat.",
+      "Sholat tepat waktu adalah amalan yang paling dicintai Allah."
+    ];
+    let hIdx = 0;
+
+    function rotateHadist() {
+      const el = document.getElementById("hadith-text");
+      if (!el) return;
+      el.style.opacity = 0;
+      setTimeout(() => {
+        el.textContent = listHadist[hIdx];
+        el.style.opacity = 1;
+        hIdx = (hIdx + 1) % listHadist.length;
+      }, 350);
+    }
+
+    setInterval(updateDateTime, 1000);
+    setInterval(checkStatus, 1000);
+    setInterval(rotateHadist, 15000);
+    getPrayers();
+    updateDateTime();
+    rotateHadist();
+
+    // ============================================================================
+    // >>> [ROTASI JAM MASJID - KEMBALI KE tv.html] <<<
+    // ============================================================================
+    const JAM_MASJID_DURATION_MS = 35000; // Durasi tampil 35 detik agar seluruh informasi sempat terbaca
+    setTimeout(() => {
+      window.location.href = `./tv.html?v=${Date.now()}`;
+    }, JAM_MASJID_DURATION_MS);
+  </script>
+</body>
+</html>

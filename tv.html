@@ -1,0 +1,56 @@
+<!DOCTYPE html> <!-- Deklarasi tipe dokumen HTML5 -->
+<html lang="id"> <!-- Bahasa utama halaman adalah Bahasa Indonesia -->
+<head> <!-- Bagian kepala dokumen untuk metadata, judul, dan CSS -->
+  <meta charset="UTF-8" /> <!-- Mengatur encoding karakter agar huruf dan tanda baca tampil benar -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" /> <!-- Menyesuaikan skala tampilan dengan ukuran layar perangkat -->
+  <meta http-equiv="refresh" content="900" /> <!-- Auto-refresh seluruh halaman setiap 900 detik (15 menit) agar data/halaman selalu segar di TV -->
+  <title>Display TV Jadwal Ibadah — Masjid Al-Iman</title> <!-- Judul tab browser untuk layar TV masjid -->
+  <link rel="icon" href="data:," /> <!-- Mencegah pesan error 404 favicon.ico di console browser -->
+  <link rel="stylesheet" href="tv.css" /> <!-- Menghubungkan file stylesheet khusus tampilan TV -->
+</head>
+<body> <!-- Bagian isi utama halaman yang terlihat di layar TV -->
+  <div class="tv-container"> <!-- Pembungkus utama layar TV -->
+
+    <header class="tv-header"> <!-- Bagian atas layar: identitas masjid, jam real-time, dan tanggal -->
+      <div class="tv-brand"> <!-- Blok kiri header untuk nama masjid dan judul tampilan -->
+        <p class="tv-subtitle">MASJID AL-IMAN • PERUMAHAN PERMATA WISATA</p> <!-- Subjudul lokasi masjid -->
+        <h1 class="tv-title">JADWAL IMAM, MUADZIN &amp; SHOLAT JUM'AT</h1> <!-- Judul besar tampilan TV -->
+      </div>
+      <div class="tv-clock-box"> <!-- Blok kanan header untuk jam digital dan tanggal hari ini -->
+        <div id="tv-jam" class="tv-jam">--:--:--</div> <!-- Tempat menampilkan jam berjalan secara real-time -->
+        <div id="tv-tanggal" class="tv-tanggal">Memuat tanggal...</div> <!-- Tempat menampilkan hari dan tanggal hari ini -->
+      </div>
+    </header>
+
+    <main class="tv-main"> <!-- Area tengah tempat slide/tampilan jadwal yang bergantian -->
+      <section id="slide-rawatib" class="tv-slide is-active"> <!-- Slide 1: Jadwal Sholat Rawatib Hari Ini (aktif pertama kali) -->
+        <div class="slide-header"> <!-- Header bagian Rawatib -->
+          <h2>RAWATIB HARI INI</h2> <!-- Judul bagian Rawatib -->
+          <span id="tv-rawatib-badge" class="tv-badge">Memuat...</span> <!-- Badge penanda tanggal jadwal Rawatib -->
+        </div>
+        <div id="tv-rawatib-grid" class="rawatib-grid"> <!-- Wadah kartu 5 waktu sholat (Subuh, Dzuhur, Ashar, Maghrib, Isya) -->
+          <p class="tv-loading">Memuat data jadwal rawatib...</p> <!-- Pesan sementara saat CSV sedang dibaca -->
+        </div>
+      </section>
+
+      <section id="slide-jumat" class="tv-slide"> <!-- Slide 2: Jadwal Sholat Jum'at Terdekat -->
+        <div class="slide-header"> <!-- Header bagian Sholat Jum'at -->
+          <h2>SHOLAT JUM'AT TERDEKAT</h2> <!-- Judul bagian Sholat Jum'at -->
+          <span id="tv-jumat-badge" class="tv-badge">Memuat...</span> <!-- Badge tanggal pelaksanaan Jum'at terdekat -->
+        </div>
+        <div id="tv-jumat-card" class="jumat-card"> <!-- Wadah informasi Khatib, Imam, Muadzin, dan Catatan -->
+          <p class="tv-loading">Memuat data jadwal jum'at...</p> <!-- Pesan sementara saat CSV sedang dibaca -->
+        </div>
+      </section>
+    </main>
+
+    <footer class="tv-footer"> <!-- Bagian bawah layar untuk indikator pergantian slide & info sinkronisasi -->
+      <span id="tv-slide-info">Mode Otomatis: Rawatib Hari Ini (berganti tiap 15 detik)</span> <!-- Keterangan status tampilan aktif -->
+      <span id="tv-sync-info">Sumber: jadwal-rawatib.csv &amp; jadwal-jumat.csv</span> <!-- Informasi sumber data CSV -->
+    </footer>
+
+  </div> <!-- Penutup pembungkus utama layar TV -->
+
+  <script src="tv.js"></script> <!-- Memuat logika JavaScript khusus halaman TV -->
+</body>
+</html>
