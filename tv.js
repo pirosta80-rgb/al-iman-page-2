@@ -40,6 +40,7 @@ const SALDO_PAGE_URL = "./saldo.html"; // Nama file halaman HTML khusus saldo ka
 const SALDO_ROTATE_AFTER_JUMAT = true; // true = pindah ke saldo.html setelah slide Jum'at tampil sekali
 const SALDO_ROTATE_DELAY_MS = 15000; // Waktu tunggu (ms) sebelum pindah ke saldo.html (15 detik)
 let saldoRedirectTimer = null; // Penampung timer redirect agar tidak menumpuk
+let slideIntervalTimer = null; // Penampung interval rotasi slide Rawatib <-> Jum'at
 // ============================================================================
 // >>> [FITUR SALDO KAS - ROTASI KE saldo.html] KONFIGURASI SELESAI <<<
 // ============================================================================
@@ -226,9 +227,9 @@ function renderRawatib(rows) { // Merender 5 kartu waktu sholat Rawatib dengan p
 
   const labelTgl = targetRow.hari || targetRow.tanggal; // Label hari/tanggal
   if (effective.isAfterIsya && String(targetRow.tanggal || "").trim() !== todayISO) { // Jika sudah masuk Isya dan tampil jadwal hari berikutnya
-    elRawatibBadge.textContent = `Jadwal Hari : ${labelTgl}`; // Informasi jelas bahwa jadwal sudah berganti ke hari berikutnya
+    elRawatibBadge.textContent = `Jadwal Petugas Rawatib  • ${labelTgl}`; // Informasi jelas bahwa jadwal sudah berganti ke hari berikutnya
   } else {
-    elRawatibBadge.textContent = isExactToday ? `Hari Ini • ${labelTgl}` : `Jadwal: ${labelTgl}`; // Set teks badge normal
+    elRawatibBadge.textContent = isExactToday ? `Hari : • ${labelTgl}` : `Jadwal: ${labelTgl}`; // Set teks badge normal
   }
 
   const nowMinutes = now.getHours() * 60 + now.getMinutes(); // Total menit sejak tengah malam
@@ -320,12 +321,24 @@ function renderJumat(rows) { // Merender jadwal Sholat Jum'at terdekat dari tang
 // Menjadwalkan dan menjalankan perpindahan otomatis ke saldo.html
 // ============================================================================
 function goToSaldoPage() { // Mengalihkan halaman browser ke saldo.html dengan cache-buster
+  if (slideIntervalTimer) {
+    clearInterval(slideIntervalTimer);
+    slideIntervalTimer = null;
+  }
+  if (saldoRedirectTimer) {
+    clearTimeout(saldoRedirectTimer);
+    saldoRedirectTimer = null;
+  }
   const sep = SALDO_PAGE_URL.includes("?") ? "&" : "?"; // Tentukan pemisah parameter query
-  window.location.href = `${SALDO_PAGE_URL}${sep}v=${Date.now()}`; // Pindah ke saldo.html agar data CSV terbaru ikut terambil
+  window.location.replace(`${SALDO_PAGE_URL}${sep}v=${Date.now()}`); // Pindah langsung tanpa menyisakan history slide lama
 }
 
 function scheduleSaldoRotation() { // Menjadwalkan pindah ke saldo.html setelah slide Jum'at tampil penuh
   if (!SALDO_ROTATE_AFTER_JUMAT) return; // Lewati jika rotasi ke saldo dinonaktifkan
+  if (slideIntervalTimer) { // Hentikan rotasi balik ke Rawatib saat slide Jum'at sedang berjalan menuju saldo.html
+    clearInterval(slideIntervalTimer);
+    slideIntervalTimer = null;
+  }
   if (saldoRedirectTimer) clearTimeout(saldoRedirectTimer); // Bersihkan timer lama jika ada
   saldoRedirectTimer = setTimeout(goToSaldoPage, SALDO_ROTATE_DELAY_MS); // Jadwalkan perpindahan ke saldo.html
 }
@@ -407,7 +420,8 @@ function initTV() { // Inisialisasi tampilan TV saat halaman siap
     elSlideInfo.textContent = `Mode Otomatis: ${slides[activeSlideIndex].label} (berganti tiap ${INTERVAL_SLIDE_MS / 1000} detik)`; // Info awal
   }
 
-  setInterval(switchSlide, INTERVAL_SLIDE_MS); // Jalankan rotasi slide otomatis
+  if (slideIntervalTimer) clearInterval(slideIntervalTimer);
+  slideIntervalTimer = setInterval(switchSlide, INTERVAL_SLIDE_MS); // Jalankan rotasi slide otomatis
 }
 
 document.addEventListener("DOMContentLoaded", initTV); // Jalankan initTV setelah DOM siap
