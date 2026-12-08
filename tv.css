@@ -11,7 +11,7 @@ html, body { /* Latar gambar masjid dengan gradasi gelap halus agar foto menonjo
   font-family: "Segoe UI", Roboto, Arial, sans-serif; /* Font jelas untuk keterbacaan jarak jauh */
   background:
     linear-gradient(180deg, rgba(7, 20, 14, 0.34) 0%, rgba(10, 28, 19, 0.24) 50%, rgba(7, 20, 14, 0.42) 100%),
-    url("img/bg-masjid.jpeg") center center / cover no-repeat; /* Gambar masjid memenuhi layar penuh */
+    url("img/bg-masjid.webp") center center / cover no-repeat; /* Gambar masjid memenuhi layar penuh */
   color: #f3faf6; /* Warna teks utama terang */
 }
 
