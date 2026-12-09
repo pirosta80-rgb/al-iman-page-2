@@ -1,244 +1,240 @@
-<!DOCTYPE html> <!-- Mendeklarasikan tipe dokumen HTML5 -->
-<html lang="id"> <!-- Menetapkan bahasa halaman ke Bahasa Indonesia -->
-<head> <!-- Membuka bagian kepala dokumen HTML -->
-  <meta charset="UTF-8" /> <!-- Mengatur encoding karakter UTF-8 -->
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" /> <!-- Mengatur tampilan responsif untuk layar TV -->
-  <title>Iqomah - Masjid Al-Iman</title> <!-- Judul halaman pada tab browser -->
-  <style> <!-- Membuka blok gaya CSS internal -->
-    :root { /* Variabel warna utama halaman iqomah */
-      --bg-base: #071021; /* Warna latar dasar gelap */
-      --accent: #34d399; /* Warna aksen hijau terang */
-      --gold: #fbbf24; /* Warna aksen emas untuk angka hitung mundur */
-      --danger: #f87171; /* Warna merah peringatan saat detik-detik terakhir */
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Iqomah - Masjid Al-Iman</title>
+  <style>
+    :root {
+      --bg-base: #071021;
+      --accent: #34d399;
+      --gold: #fbbf24;
+      --danger: #f87171;
     }
 
-    * { /* Reset margin, padding, dan box-sizing seluruh elemen */
-      margin: 0; /* Menghapus margin bawaan */
-      padding: 0; /* Menghapus padding bawaan */
-      box-sizing: border-box; /* Memasukkan padding dan border ke dalam lebar/tinggi elemen */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
     }
 
-    body { /* Mengatur tata letak penuh layar agar kotak timer tepat di tengah */
-      background-color: var(--bg-base); /* Warna dasar gelap */
-      color: #f8fafc; /* Warna teks utama putih terang */
-      height: 100vh; /* Tinggi satu layar penuh */
-      display: flex; /* Menggunakan flexbox */
-      flex-direction: column; /* Menyusun elemen secara vertikal */
-      justify-content: center; /* Menengahkan vertikal */
-      align-items: center; /* Menengahkan horizontal */
-      font-family: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, sans-serif; /* Jenis huruf utama */
-      overflow: hidden; /* Menyembunyikan scrollbar di layar TV */
-      position: relative; /* Acuan posisi elemen absolut/fixed di dalamnya */
+    body {
+      background-color: var(--bg-base);
+      color: #f8fafc;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      font-family: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      overflow: hidden;
+      position: relative;
     }
 
-    .iqomah-bg { /* Lapisan gambar latar belakang masjid penuh layar */
-      position: fixed; /* Menempel di seluruh viewport */
-      inset: 0; /* Menjangkau seluruh sisi atas, kanan, bawah, kiri */
-      z-index: 0; /* Berada di belakang kotak utama */
-      background-color: var(--bg-base); /* Warna cadangan jika gambar belum siap */
-      background-image: /* Menumpuk lapisan gelap transparan dengan gambar masjid */
+    .iqomah-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      background-color: var(--bg-base);
+      background-image:
         linear-gradient(180deg, rgba(7, 16, 33, 0.72) 0%, rgba(7, 16, 33, 0.86) 100%),
-        var(--bg-img, url("./img/bg-masjid.webp"));
-      background-position: center; /* Memusatkan posisi gambar */
-      background-size: cover; /* Menyesuaikan gambar agar memenuhi layar */
-      background-repeat: no-repeat; /* Mencegah pengulangan gambar */
+        var(--bg-img, url("./img/bg-masjid.jpg"));
+      background-position: center;
+      background-size: cover;
+      background-repeat: no-repeat;
     }
 
-    .glass-container { /* Kotak utama transparan bergaya kaca buram */
-      position: relative; /* Berada di atas lapisan background */
-      z-index: 1; /* Lapisan depan */
-      background: rgba(15, 23, 42, 0.82); /* Latar gelap semi-transparan */
-      backdrop-filter: blur(14px); /* Efek blur pada latar di belakang kotak */
-      border: 1px solid rgba(148, 163, 184, 0.24); /* Garis tepi tipis */
-      border-top: 4px solid var(--accent); /* Garis aksen hijau di bagian atas kotak */
-      padding: 56px 90px; /* Padding dalam kotak */
-      border-radius: 36px; /* Sudut membulat */
-      text-align: center; /* Teks rata tengah */
-      box-shadow: 0 25px 50px rgba(0, 0, 0, 0.45); /* Bayangan kotak */
-      max-width: 92vw; /* Batas lebar maksimum di layar */
+    .glass-container {
+      position: relative;
+      z-index: 1;
+      background: rgba(15, 23, 42, 0.82);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(148, 163, 184, 0.24);
+      border-top: 4px solid var(--accent);
+      padding: 56px 90px;
+      border-radius: 36px;
+      text-align: center;
+      box-shadow: 0 25px 50px rgba(0, 0, 0, 0.45);
+      max-width: 92vw;
     }
 
-    h1 { /* Judul utama di bagian atas kotak */
-      font-size: 3rem; /* Ukuran judul besar */
-      color: #f8fafc; /* Warna putih */
-      letter-spacing: 6px; /* Spasi antar huruf */
-      margin-bottom: 24px; /* Jarak bawah ke angka timer */
-      text-transform: uppercase; /* Huruf kapital semua */
-      font-weight: 700; /* Ketebalan huruf */
+    h1 {
+      font-size: 3rem;
+      color: #f8fafc;
+      letter-spacing: 6px;
+      margin-bottom: 24px;
+      text-transform: uppercase;
+      font-weight: 700;
     }
 
-    h1 span { /* Penekanan kata IQOMAH pada judul */
-      color: var(--accent); /* Warna hijau terang */
-      font-weight: 900; /* Huruf sangat tebal */
+    h1 span {
+      color: var(--accent);
+      font-weight: 900;
     }
 
-    #timer { /* Tampilan angka hitung mundur MM:SS */
-      font-size: 15rem; /* Ukuran angka sangat besar untuk layar TV */
-      font-weight: 900; /* Ketebalan maksimal */
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; /* Font monospace agar angka stabil */
-      font-variant-numeric: tabular-nums; /* Lebar tiap digit seragam */
-      line-height: 0.95; /* Tinggi baris rapat */
-      color: var(--gold); /* Warna emas */
-      text-shadow: 0 10px 30px rgba(0, 0, 0, 0.5); /* Bayangan angka */
-      margin: 16px 0; /* Jarak atas dan bawah */
+    #timer {
+      font-size: 15rem;
+      font-weight: 900;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-variant-numeric: tabular-nums;
+      line-height: 0.95;
+      color: var(--gold);
+      text-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+      margin: 16px 0;
     }
 
-    .status-text { /* Teks keterangan status di bawah timer */
-      font-size: 1.85rem; /* Ukuran huruf jelas terbaca */
-      letter-spacing: 3px; /* Spasi huruf */
-      color: #a7f3d0; /* Warna hijau mint lembut */
-      margin-top: 22px; /* Jarak dari angka timer */
-      text-transform: uppercase; /* Huruf kapital */
-      font-weight: 700; /* Huruf tebal */
+    .status-text {
+      font-size: 1.85rem;
+      letter-spacing: 3px;
+      color: #a7f3d0;
+      margin-top: 22px;
+      text-transform: uppercase;
+      font-weight: 700;
     }
 
-    .warning { /* Gaya peringatan saat sisa waktu <= 10 detik */
-      color: var(--danger) !important; /* Berubah menjadi merah */
-      animation: blink 1s infinite; /* Berkedip tiap 1 detik */
-      text-shadow: 0 0 40px rgba(248, 113, 113, 0.45) !important; /* Cahaya merah lembut */
+    .warning {
+      color: var(--danger) !important;
+      animation: blink 1s infinite;
+      text-shadow: 0 0 40px rgba(248, 113, 113, 0.45) !important;
     }
 
-    @keyframes blink { /* Animasi kedip peringatan */
-      0% { opacity: 1; transform: scale(1); } /* Normal */
-      50% { opacity: 0.72; transform: scale(1.02); } /* Sedikit membesar & meredup */
-      100% { opacity: 1; transform: scale(1); } /* Kembali normal */
+    @keyframes blink {
+      0% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.72; transform: scale(1.02); }
+      100% { opacity: 1; transform: scale(1); }
     }
 
-    @media (max-width: 1024px) { /* Penyesuaian tampilan untuk layar lebih kecil / tablet */
-      h1 { font-size: 2rem; letter-spacing: 3px; } /* Kecilkan judul */
-      #timer { font-size: 8.5rem; } /* Kecilkan angka timer */
-      .glass-container { padding: 36px 24px; width: 92%; } /* Sesuaikan padding dan lebar kotak */
-      .status-text { font-size: 1.25rem; } /* Kecilkan teks status */
+    @media (max-width: 1024px) {
+      h1 { font-size: 2rem; letter-spacing: 3px; }
+      #timer { font-size: 8.5rem; }
+      .glass-container { padding: 36px 24px; width: 92%; }
+      .status-text { font-size: 1.25rem; }
     }
-  </style> <!-- Menutup blok gaya CSS -->
-</head> <!-- Menutup bagian kepala dokumen -->
-<body> <!-- Membuka bagian isi dokumen -->
-  <div id="iqomah-bg" class="iqomah-bg"></div> <!-- Lapisan background gambar masjid -->
+  </style>
+</head>
+<body>
+  <div id="iqomah-bg" class="iqomah-bg"></div>
 
-  <div class="glass-container"> <!-- Kotak utama hitung mundur -->
-    <h1>WAKTU <span>ADZAN &amp; IQOMAH</span></h1> <!-- Judul halaman -->
-    <div id="timer">15:00</div> <!-- Angka hitung mundur awal (akan langsung diperbarui oleh JS sesuai waktu sholat) -->
-    <div id="status-label" class="status-text">Menuju Ibadah Sholat</div> <!-- Keterangan status iqomah -->
+  <div class="glass-container">
+    <h1>WAKTU <span>ADZAN &amp; IQOMAH</span></h1>
+    <div id="timer">15:00</div>
+    <div id="status-label" class="status-text">Menuju Ibadah Sholat</div>
   </div>
 
   <!-- Elemen audio dari folder ./audio/ -->
-  <audio id="snd-tick" src="./audio/beep.wav" preload="auto"></audio> <!-- Audio beep detik-detik akhir -->
-  <audio id="snd-done" src="./audio/beep4.mp3" preload="auto"></audio> <!-- Audio penanda waktu iqomah selesai -->
+  <audio id="snd-tick" src="./audio/beep.wav" preload="auto"></audio>
+  <audio id="snd-done" src="./audio/beep4.mp3" preload="auto"></audio>
 
-  <script> // Membuka blok skrip JavaScript
-    const IQOMAH_SECONDS_SUBUH = 15 * 60; // Durasi iqomah khusus Subuh (15 menit)
-    const IQOMAH_SECONDS_DEFAULT = 12 * 60; // Durasi iqomah selain Subuh: Dzuhur, Ashar, Maghrib, Isya (12 menit)
+  <script>
+    const IQOMAH_SECONDS_SUBUH = 15 * 60; // Durasi iqomah Subuh (15 menit)
+    const IQOMAH_SECONDS_OTHER = 12 * 60; // Durasi iqomah selain Subuh (12 menit)
     const AFTER_FINISH_DELAY_MS = 20000; // Jeda sebelum kembali ke jam-masjid.html setelah hitungan selesai (20 detik)
-    const RETURN_TO_JAM_MASJID_URL = "./jam-masjid.html"; // Halaman tujuan setelah iqomah selesai
+    const RETURN_TO_JAM_MASJID_URL = "./jam-masjid.html";
 
-    const urlParams = new URLSearchParams(window.location.search); // Membaca parameter query pada URL (contoh: ?sholat=Subuh)
-    const sholatParam = (urlParams.get("sholat") || "").trim().toLowerCase(); // Menormalkan nama waktu sholat ke huruf kecil
-    const isSubuh = sholatParam === "subuh" || sholatParam === "fajr"; // Cek apakah waktu sholat yang sedang berjalan adalah Subuh
-    const IQOMAH_SECONDS = isSubuh ? IQOMAH_SECONDS_SUBUH : IQOMAH_SECONDS_DEFAULT; // 15 menit untuk Subuh, 12 menit untuk selain Subuh
+    const urlParams = new URLSearchParams(window.location.search);
+    const sholatParam = (urlParams.get("sholat") || "").trim().toLowerCase();
+    const isSubuh = sholatParam === "subuh" || sholatParam === "fajr";
+    const IQOMAH_SECONDS = isSubuh ? IQOMAH_SECONDS_SUBUH : IQOMAH_SECONDS_OTHER;
 
-    (function resolveIqomahBackground() { // Memastikan gambar background masjid termuat dengan cache-buster
-      const candidates = [ // Kandidat file gambar di folder ./img/
+    (function resolveIqomahBackground() {
+      const candidates = [
         "./img/bg-masjid.webp",
-        "./img/bg-masjid.jpg",
-        "./img/bg-masjid.png",
-        "./img/bg-masjid.jpeg",
-        "./img/mosque1.png"
       ];
-      const bgEl = document.getElementById("iqomah-bg"); // Ambil elemen background
-      if (!bgEl) return; // Keluar jika elemen tidak ada
+      const bgEl = document.getElementById("iqomah-bg");
+      if (!bgEl) return;
 
-      function tryNext(idx) { // Mencoba memuat gambar satu per satu
-        if (idx >= candidates.length) return; // Berhenti jika tidak ada kandidat yang berhasil
-        const probe = new Image(); // Objek uji coba pemuatan gambar
-        probe.onload = () => { // Jika berhasil, pasang ke variabel CSS --bg-img
+      function tryNext(idx) {
+        if (idx >= candidates.length) return;
+        const probe = new Image();
+        probe.onload = () => {
           bgEl.style.setProperty("--bg-img", `url("${candidates[idx]}")`);
         };
-        probe.onerror = () => tryNext(idx + 1); // Jika gagal, coba kandidat berikutnya
-        probe.src = `${candidates[idx]}?v=${Date.now()}`; // Tambahkan timestamp agar tidak memakai cache lama
+        probe.onerror = () => tryNext(idx + 1);
+        probe.src = `${candidates[idx]}?v=${Date.now()}`;
       }
 
-      tryNext(0); // Mulai dari kandidat pertama
+      tryNext(0);
     })();
 
-    let remainingSec = IQOMAH_SECONDS; // Sisa detik hitung mundur iqomah
-    const timerEl = document.getElementById("timer"); // Elemen tampilan timer
-    const statusEl = document.getElementById("status-label"); // Elemen teks status
-    const sndTick = document.getElementById("snd-tick"); // Elemen audio beep hitungan akhir
-    const sndDone = document.getElementById("snd-done"); // Elemen audio penanda iqomah selesai
+    let remainingSec = IQOMAH_SECONDS;
+    const timerEl = document.getElementById("timer");
+    const statusEl = document.getElementById("status-label");
+    const sndTick = document.getElementById("snd-tick");
+    const sndDone = document.getElementById("snd-done");
 
-    function playBeep(frequency = 440, duration = 0.2) { // Bunyi cadangan via Web Audio API jika file audio gagal diputar
+    function playBeep(frequency = 440, duration = 0.2) {
       try {
-        const AudioCtx = window.AudioContext || window.webkitAudioContext; // Ambil AudioContext browser
-        if (!AudioCtx) return; // Lewati jika tidak tersedia
-        const context = new AudioCtx(); // Buat konteks audio
-        const oscillator = context.createOscillator(); // Buat osilator nada
-        const gainNode = context.createGain(); // Buat pengatur volume
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const context = new AudioCtx();
+        const oscillator = context.createOscillator();
+        const gainNode = context.createGain();
 
-        oscillator.type = "sine"; // Gelombang suara halus
-        oscillator.frequency.setValueAtTime(frequency, context.currentTime); // Atur frekuensi nada
+        oscillator.type = "sine";
+        oscillator.frequency.setValueAtTime(frequency, context.currentTime);
 
-        gainNode.gain.setValueAtTime(0.1, context.currentTime); // Volume awal
-        gainNode.gain.exponentialRampToValueAtTime(0.01, context.currentTime + duration); // Redam suara hingga akhir durasi
+        gainNode.gain.setValueAtTime(0.1, context.currentTime);
+        gainNode.gain.exponentialRampToValueAtTime(0.01, context.currentTime + duration);
 
-        oscillator.connect(gainNode); // Hubungkan osilator ke gain
-        gainNode.connect(context.destination); // Hubungkan ke speaker/output perangkat
+        oscillator.connect(gainNode);
+        gainNode.connect(context.destination);
 
-        oscillator.start(); // Mulai suara
-        oscillator.stop(context.currentTime + duration); // Hentikan suara sesuai durasi
+        oscillator.start();
+        oscillator.stop(context.currentTime + duration);
       } catch (err) {
         // Abaikan jika browser TV memblokir audio otomatis
       }
     }
 
-    function playAudioFile(audioEl, fallbackFreq = 660, fallbackDur = 0.2) { // Memutar file audio dengan fallback otomatis
-      if (!audioEl) { // Jika elemen audio tidak ditemukan
-        playBeep(fallbackFreq, fallbackDur); // Pakai Web Audio API
+    function playAudioFile(audioEl, fallbackFreq = 660, fallbackDur = 0.2) {
+      if (!audioEl) {
+        playBeep(fallbackFreq, fallbackDur);
         return;
       }
       try {
-        audioEl.currentTime = 0; // Reset posisi audio ke awal
-        const promise = audioEl.play(); // Jalankan pemutaran audio
-        if (promise && typeof promise.catch === "function") { // Tangani jika autoplay ditolak browser
+        audioEl.currentTime = 0;
+        const promise = audioEl.play();
+        if (promise && typeof promise.catch === "function") {
           promise.catch(() => playBeep(fallbackFreq, fallbackDur));
         }
       } catch (err) {
-        playBeep(fallbackFreq, fallbackDur); // Fallback jika terjadi error
+        playBeep(fallbackFreq, fallbackDur);
       }
     }
 
-    function renderTimer() { // Memformat dan menampilkan sisa waktu menjadi MM:SS
-      const mins = Math.floor(remainingSec / 60); // Hitung jumlah menit tersisa
-      const secs = remainingSec % 60; // Hitung sisa detik (0-59)
-      timerEl.textContent = `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`; // Tampilkan format 2 digit
+    function renderTimer() {
+      const mins = Math.floor(remainingSec / 60);
+      const secs = remainingSec % 60;
+      timerEl.textContent = `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
     }
 
-    renderTimer(); // Tampilkan durasi awal (15:00 untuk Subuh, 12:00 untuk selain Subuh) segera saat halaman dibuka
+    renderTimer();
 
-    const countdownInterval = setInterval(() => { // Jalankan hitung mundur setiap 1 detik
-      remainingSec--; // Kurangi sisa detik sebanyak 1
-      if (remainingSec < 0) remainingSec = 0; // Cegah nilai negatif
+    const countdownInterval = setInterval(() => {
+      remainingSec--;
+      if (remainingSec < 0) remainingSec = 0;
 
-      renderTimer(); // Perbarui tampilan timer di layar
+      renderTimer();
 
-      if (remainingSec <= 10 && remainingSec > 0) { // Aktifkan gaya peringatan saat sisa waktu <= 10 detik
+      if (remainingSec <= 10 && remainingSec > 0) {
         timerEl.classList.add("warning");
       }
 
-      if (remainingSec <= 5 && remainingSec > 0) { // Bunyikan beep tiap detik pada 5 detik terakhir
+      if (remainingSec <= 5 && remainingSec > 0) {
         playAudioFile(sndTick, 660, 0.1);
       }
 
-      if (remainingSec === 0) { // Saat hitungan mundur mencapai 00:00
-        playAudioFile(sndDone, 880, 1.5); // Bunyikan audio penanda iqomah selesai
-        clearInterval(countdownInterval); // Hentikan interval hitung mundur
-        if (statusEl) { // Perbarui teks status di bawah timer
+      if (remainingSec === 0) {
+        playAudioFile(sndDone, 880, 1.5);
+        clearInterval(countdownInterval);
+        if (statusEl) {
           statusEl.textContent = "Luruskan & Rapatkan Shaf • Sholat Dimulai";
         }
-        setTimeout(() => { // Tunggu jeda sebelum kembali ke jam-masjid.html
+        setTimeout(() => {
           window.location.href = `${RETURN_TO_JAM_MASJID_URL}?v=${Date.now()}`;
         }, AFTER_FINISH_DELAY_MS);
       }
-    }, 1000); // Interval 1000 ms (1 detik)
-  </script> <!-- Menutup blok skrip JavaScript -->
-</body> <!-- Menutup bagian isi dokumen -->
-</html> <!-- Menutup dokumen HTML -->
+    }, 1000);
+  </script>
+</body>
+</html>
