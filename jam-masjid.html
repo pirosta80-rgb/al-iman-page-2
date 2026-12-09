@@ -490,6 +490,7 @@
   </div>
 
   <audio id="snd-reminder" src="./audio/beep.wav" preload="auto"></audio>
+  <audio id="snd-wait-done" src="./audio/beep4.mp3" preload="auto"></audio>
 
   <script>
     const PRAYER_NAMES = {
@@ -519,6 +520,7 @@
     };
 
     let lastReminderKey = "";
+    let lastWaitDoneKey = "";
     let isAdzanWaitActive = false;
     let wakeLockSentinel = null;
 
@@ -545,7 +547,7 @@
       }
     });
 
-    function playFallbackBeep(frequency = 740, duration = 0.25) {
+    function playFallbackBeep(frequency = 740, duration = 0.2) {
       try {
         const AudioCtx = window.AudioContext || window.webkitAudioContext;
         if (!AudioCtx) return;
@@ -569,24 +571,43 @@
       }
     }
 
-    function playReminderBeep(times = 10, gapMs = 800) {
+    function playReminderBeep(times = 10, gapMs = 1000) {
       const audioEl = document.getElementById("snd-reminder");
       for (let i = 0; i < times; i++) {
         setTimeout(() => {
           if (!audioEl) {
-            playFallbackBeep(780, 0.25);
+            playFallbackBeep(780, 0.2);
             return;
           }
           try {
+            audioEl.pause();
             audioEl.currentTime = 0;
             const promise = audioEl.play();
             if (promise && typeof promise.catch === "function") {
-              promise.catch(() => playFallbackBeep(780, 0.25));
+              promise.catch(() => playFallbackBeep(780, 0.2));
             }
           } catch (err) {
-            playFallbackBeep(780, 0.25);
+            playFallbackBeep(780, 0.2);
           }
         }, i * gapMs);
+      }
+    }
+
+    function playWaitDoneBeep() {
+      const audioEl = document.getElementById("snd-wait-done");
+      if (!audioEl) {
+        playFallbackBeep(880, 1.5);
+        return;
+      }
+      try {
+        audioEl.pause();
+        audioEl.currentTime = 0;
+        const promise = audioEl.play();
+        if (promise && typeof promise.catch === "function") {
+          promise.catch(() => playFallbackBeep(880, 1.5));
+        }
+      } catch (err) {
+        playFallbackBeep(880, 1.5);
       }
     }
 
@@ -781,7 +802,14 @@
           const reminderKey = `${todayKey}-${next}-${leadMins}`;
           if (lastReminderKey !== reminderKey) {
             lastReminderKey = reminderKey;
-            playReminderBeep();
+            playReminderBeep(10, 1000);
+          }
+          if (diffSecsToNext === 1) {
+            const doneKey = `${todayKey}-${next}-done`;
+            if (lastWaitDoneKey !== doneKey) {
+              lastWaitDoneKey = doneKey;
+              playWaitDoneBeep();
+            }
           }
         } else {
           updateAdzanWaitOverlay(false);
