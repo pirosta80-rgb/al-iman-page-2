@@ -6,19 +6,17 @@
   <title>Jam Masjid &amp; Waktu Sholat - TV Display</title> <!-- Judul halaman pada tab browser -->
   <style> <!-- Membuka blok gaya CSS internal -->
     :root { /* Variabel warna utama tema layar TV */
-      color-scheme: dark; /* Menjaga mode gelap konsisten pada browser TV */
-      --bg-base: #071021; /* Warna latar belakang utama gelap */
-      --bg-elevated: #0d1b2e; /* Warna permukaan gelap sekunder */
-      --card-bg: rgba(15, 23, 42, 0.82); /* Warna latar kartu standar semi-transparan */
-      --card-active-bg: rgba(6, 78, 59, 0.78); /* Warna latar kartu waktu sholat berikutnya */
-      --bar-bg: rgba(7, 16, 33, 0.90); /* Warna latar bar bawah/footer */
-      --border-subtle: rgba(148, 163, 184, 0.22); /* Warna garis tepi tipis */
-      --emerald: #34d399; /* Warna aksen hijau terang */
-      --emerald-deep: #10b981; /* Warna aksen hijau utama */
-      --gold: #fbbf24; /* Warna aksen emas untuk jam/sorotan */
-      --text-primary: #f8fafc; /* Warna teks utama terang */
-      --text-secondary: #cbd5e1; /* Warna teks pendukung */
-      --text-muted: #94a3b8; /* Warna teks redup */
+      color-scheme: dark; /* Menjaga skema gelap konsisten */
+      --bg-base: #071021; /* Warna dasar layar */
+      --card-bg: #0f172a; /* Warna solid kartu standar agar tidak pudar di TV */
+      --card-active-bg: #064e3b; /* Warna solid kartu waktu sholat berikutnya */
+      --bar-bg: #071021; /* Warna solid bar bawah/footer */
+      --border-subtle: rgba(148, 163, 184, 0.28); /* Garis tepi kartu */
+      --emerald: #34d399; /* Warna hijau terang */
+      --emerald-deep: #10b981; /* Warna hijau utama */
+      --gold: #fbbf24; /* Warna emas terang */
+      --text-primary: #f8fafc; /* Warna teks putih */
+      --text-secondary: #cbd5e1; /* Warna teks abu terang */
     }
 
     * { /* Reset margin, padding, dan box-sizing seluruh elemen */
@@ -43,10 +41,8 @@
       inset: 0; /* Menjangkau seluruh sisi atas, kanan, bawah, kiri */
       z-index: 0; /* Berada di lapisan paling belakang */
       background-color: var(--bg-base); /* Warna cadangan jika gambar belum siap */
-      background-image: /* Menumpuk gradien pencahayaan dengan gambar latar masjid */
-        radial-gradient(circle at 15% 12%, rgba(16, 185, 129, 0.16), transparent 45%),
-        radial-gradient(circle at 85% 85%, rgba(251, 191, 36, 0.09), transparent 45%),
-        linear-gradient(180deg, rgba(7, 16, 33, 0.76) 0%, rgba(10, 22, 41, 0.88) 100%),
+      background-image: /* Lapisan gelap ringan agar foto masjid terlihat jelas tanpa menutupi kontras */
+        linear-gradient(180deg, rgba(7, 16, 33, 0.55) 0%, rgba(10, 22, 41, 0.72) 100%),
         var(--bg-img, url("./img/bg-masjid.webp"));
       background-position: center; /* Memusatkan posisi gambar */
       background-size: cover; /* Menyesuaikan gambar agar memenuhi layar */
@@ -69,9 +65,9 @@
       display: flex; /* Menyusun isi secara horizontal */
       align-items: center; /* Menengahkan vertikal */
       overflow: hidden; /* Memotong teks yang keluar area bar */
-      background: linear-gradient(90deg, rgba(6, 78, 59, 0.92), rgba(15, 23, 42, 0.94), rgba(6, 78, 59, 0.92)); /* Gradien bar */
-      border-bottom: 2px solid rgba(52, 211, 153, 0.45); /* Garis pembatas bawah */
-      box-shadow: 0 6px 24px rgba(0, 0, 0, 0.35); /* Bayangan bar */
+      background: #064e3b; /* Warna hijau solid agar kontras di TV */
+      border-bottom: 2px solid var(--emerald); /* Garis pembatas bawah */
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35); /* Bayangan bar */
     }
 
     .marquee-track { /* Jalur animasi teks berjalan */
@@ -82,8 +78,8 @@
       font-size: 1.85rem; /* Ukuran huruf besar agar mudah dibaca dari jauh */
       font-weight: 800; /* Ketebalan huruf tegas */
       letter-spacing: 0.03em; /* Spasi antar huruf */
-      color: var(--gold); /* Warna emas */
-      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.45); /* Bayangan huruf */
+      color: #fde047; /* Warna kuning emas terang agar jelas di TV */
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.6); /* Bayangan huruf */
     }
 
     @keyframes marqueeScroll { /* Keyframe pergerakan running text */
@@ -110,13 +106,12 @@
       align-items: center; /* Menengahkan vertikal */
       justify-content: space-between; /* Memisahkan blok kiri dan kanan */
       gap: 20px; /* Jarak antar elemen */
-      background: var(--card-bg); /* Latar semi-transparan */
+      background: var(--card-bg); /* Latar gelap solid */
       border: 1px solid var(--border-subtle); /* Garis tepi tipis */
       border-top: 4px solid var(--emerald-deep); /* Aksen garis atas hijau */
       border-radius: 22px; /* Sudut membulat */
       padding: 18px 30px; /* Padding dalam panel */
-      backdrop-filter: blur(12px); /* Efek blur kaca di belakang panel */
-      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.32); /* Bayangan panel */
+      box-shadow: 0 14px 30px rgba(0, 0, 0, 0.35); /* Bayangan panel */
     }
 
     .mosque-badge { /* Label kecil kategori informasi */
@@ -130,8 +125,8 @@
       text-transform: uppercase; /* Huruf kapital semua */
       letter-spacing: 0.1em; /* Spasi antar huruf */
       color: var(--emerald); /* Warna teks hijau */
-      background: rgba(16, 185, 129, 0.14); /* Latar hijau transparan */
-      border: 1px solid rgba(52, 211, 153, 0.35); /* Garis tepi hijau tipis */
+      background: #064e3b; /* Latar hijau solid */
+      border: 1px solid rgba(52, 211, 153, 0.45); /* Garis tepi hijau */
       margin-bottom: 8px; /* Jarak bawah ke judul masjid */
     }
 
@@ -140,7 +135,7 @@
       line-height: 1.15; /* Tinggi baris rapat dan jelas */
       font-weight: 900; /* Ketebalan maksimal */
       letter-spacing: 0.02em; /* Sedikit spasi huruf */
-      color: var(--text-primary); /* Warna putih terang */
+      color: #ffffff; /* Warna putih bersih */
     }
 
     .mosque-address { /* Alamat lokasi masjid */
@@ -157,7 +152,7 @@
     .location-label { /* Label wilayah jadwal sholat */
       font-size: 1.25rem; /* Ukuran huruf wilayah */
       font-weight: 800; /* Huruf tebal */
-      color: var(--gold); /* Warna emas */
+      color: #fde047; /* Warna kuning emas terang */
     }
 
     .gregorian-date { /* Teks tanggal Masehi */
@@ -183,14 +178,13 @@
     }
 
     .prayer-card { /* Kartu individual tiap waktu sholat */
-      background: var(--card-bg); /* Latar kartu gelap transparan */
+      background: var(--card-bg); /* Latar kartu gelap solid */
       border: 1px solid var(--border-subtle); /* Garis tepi tipis */
-      border-top: 4px solid rgba(52, 211, 153, 0.55); /* Garis aksen atas */
+      border-top: 4px solid var(--emerald-deep); /* Garis aksen atas */
       border-radius: 20px; /* Sudut membulat */
       padding: 20px 14px; /* Padding dalam kartu */
       text-align: center; /* Teks rata tengah */
-      backdrop-filter: blur(12px); /* Efek kaca buram */
-      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.28); /* Bayangan kartu */
+      box-shadow: 0 12px 26px rgba(0, 0, 0, 0.35); /* Bayangan kartu */
       display: flex; /* Tata letak vertikal isi kartu */
       flex-direction: column; /* Menyusun nama, jam, dan countdown ke bawah */
       align-items: center; /* Menengahkan horizontal */
@@ -211,7 +205,7 @@
       font-size: 2.85rem; /* Ukuran angka jam besar */
       font-weight: 900; /* Ketebalan sangat tinggi */
       letter-spacing: -0.02em; /* Kerapatan angka jam */
-      color: var(--text-primary); /* Warna putih */
+      color: #ffffff; /* Warna putih bersih */
       margin: 10px 0; /* Jarak atas-bawah */
       font-variant-numeric: tabular-nums; /* Lebar angka tetap agar tidak bergeser saat detik berganti */
     }
@@ -231,22 +225,22 @@
     }
 
     .prayer-card.is-next { /* Gaya khusus kartu waktu sholat berikutnya */
-      background: var(--card-active-bg); /* Latar hijau tua transparan */
-      border-color: rgba(52, 211, 153, 0.85); /* Border hijau lebih jelas */
-      border-top: 4px solid var(--gold); /* Garis atas warna emas */
+      background: var(--card-active-bg); /* Latar hijau tua solid */
+      border-color: var(--emerald); /* Border hijau terang */
+      border-top: 4px solid #fde047; /* Garis atas warna kuning emas */
       transform: translateY(-5px); /* Sedikit terangkat ke atas */
-      box-shadow: 0 16px 34px rgba(16, 185, 129, 0.26); /* Bayangan hijau lembut */
+      box-shadow: 0 16px 32px rgba(16, 185, 129, 0.25); /* Bayangan hijau lembut */
     }
 
     .prayer-card.is-next .prayer-name { /* Warna nama waktu sholat pada kartu berikutnya */
-      color: var(--gold); /* Berubah menjadi emas */
+      color: #fde047; /* Berubah menjadi kuning emas terang */
     }
 
     .prayer-card.is-next .prayer-countdown,
     .prayer-countdown.is-active { /* Gaya badge countdown ketika aktif */
-      color: var(--text-primary); /* Warna teks putih */
-      background: rgba(7, 16, 33, 0.72); /* Latar gelap kontras */
-      border: 1px solid rgba(52, 211, 153, 0.5); /* Garis tepi hijau */
+      color: #ffffff; /* Warna teks putih */
+      background: #071021; /* Latar gelap kontras */
+      border: 1px solid var(--emerald); /* Garis tepi hijau */
     }
 
     /* FOOTER JAM DIGITAL & HADIST */
@@ -254,10 +248,9 @@
       min-height: 116px; /* Tinggi minimum footer */
       flex-shrink: 0; /* Mencegah footer menyusut */
       padding: 16px 36px; /* Padding dalam footer */
-      background: var(--bar-bg); /* Latar footer gelap */
-      border-top: 1px solid var(--border-subtle); /* Garis batas atas */
-      backdrop-filter: blur(14px); /* Efek blur kaca */
-      box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.32); /* Bayangan ke atas */
+      background: var(--bar-bg); /* Latar footer gelap solid */
+      border-top: 2px solid var(--emerald-deep); /* Garis batas atas */
+      box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.35); /* Bayangan ke atas */
       display: flex; /* Tata letak baris */
       align-items: center; /* Menengahkan vertikal */
       justify-content: space-between; /* Memisahkan jam dan hadist */
@@ -268,9 +261,9 @@
       font-size: 3.4rem; /* Ukuran angka jam sangat besar */
       font-weight: 900; /* Ketebalan maksimal */
       line-height: 1; /* Tinggi baris pas */
-      color: var(--gold); /* Warna emas */
-      background: rgba(15, 23, 42, 0.85); /* Latar kotak jam */
-      border: 1px solid rgba(251, 191, 36, 0.35); /* Border emas tipis */
+      color: #fde047; /* Warna kuning emas terang */
+      background: #0f172a; /* Latar kotak jam solid */
+      border: 1px solid var(--gold); /* Border emas */
       border-radius: 16px; /* Sudut membulat */
       padding: 14px 24px; /* Padding kotak jam */
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; /* Font monospace */
@@ -299,7 +292,7 @@
       font-weight: 500; /* Ketebalan sedang */
       font-style: italic; /* Gaya miring */
       line-height: 1.35; /* Jarak antar baris */
-      color: var(--text-primary); /* Warna putih */
+      color: #ffffff; /* Warna putih bersih */
       transition: opacity 0.35s ease; /* Animasi fade saat berganti hadist */
     }
 
