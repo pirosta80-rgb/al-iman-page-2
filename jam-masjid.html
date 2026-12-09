@@ -247,6 +247,79 @@
       border: 1px solid rgba(52, 211, 153, 0.5);
     }
 
+    /* OVERLAY TIMER WAKTU TUNGGU MENJELANG ADZAN (MIRIP IQOMAH.HTML) */
+    .adzan-wait-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      background: rgba(7, 16, 33, 0.76);
+      backdrop-filter: blur(8px);
+      padding: 24px;
+    }
+
+    .adzan-wait-overlay.is-visible {
+      display: flex;
+    }
+
+    .adzan-wait-card {
+      background: rgba(15, 23, 42, 0.90);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(148, 163, 184, 0.26);
+      border-top: 4px solid var(--emerald);
+      padding: 52px 84px;
+      border-radius: 36px;
+      text-align: center;
+      box-shadow: 0 25px 50px rgba(0, 0, 0, 0.55);
+      max-width: 92vw;
+    }
+
+    .adzan-wait-title {
+      font-size: 2.75rem;
+      color: #f8fafc;
+      letter-spacing: 5px;
+      margin-bottom: 18px;
+      text-transform: uppercase;
+      font-weight: 700;
+    }
+
+    .adzan-wait-title span {
+      color: var(--emerald);
+      font-weight: 900;
+    }
+
+    .adzan-wait-timer {
+      font-size: 13.5rem;
+      font-weight: 900;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-variant-numeric: tabular-nums;
+      line-height: 0.95;
+      color: var(--gold);
+      text-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+      margin: 14px 0;
+    }
+
+    .adzan-wait-timer.warning {
+      color: #f87171;
+      animation: waitBlink 1s infinite;
+    }
+
+    .adzan-wait-status {
+      font-size: 1.7rem;
+      letter-spacing: 2.5px;
+      color: #a7f3d0;
+      margin-top: 20px;
+      text-transform: uppercase;
+      font-weight: 700;
+    }
+
+    @keyframes waitBlink {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.74; transform: scale(1.02); }
+    }
+
     /* FOOTER JAM DIGITAL & HADIST */
     .bottom-bar {
       min-height: 116px;
@@ -314,6 +387,19 @@
       }
       #hadith-text {
         font-size: 1.15rem;
+      }
+      .adzan-wait-title {
+        font-size: 1.95rem;
+        letter-spacing: 3px;
+      }
+      .adzan-wait-timer {
+        font-size: 8.5rem;
+      }
+      .adzan-wait-card {
+        padding: 36px 28px;
+      }
+      .adzan-wait-status {
+        font-size: 1.2rem;
       }
     }
 
@@ -394,6 +480,15 @@
     </footer>
   </div>
 
+  <!-- OVERLAY TIMER WAKTU TUNGGU MENJELANG ADZAN (2 MENIT SUBUH / 5 MENIT SELAIN SUBUH) -->
+  <div id="adzan-wait-overlay" class="adzan-wait-overlay" aria-live="polite">
+    <div class="adzan-wait-card">
+      <h2 class="adzan-wait-title">MENUJU ADZAN <span id="adzan-wait-sholat">SHOLAT</span></h2>
+      <div id="adzan-wait-timer" class="adzan-wait-timer">05:00</div>
+      <div id="adzan-wait-status" class="adzan-wait-status">Mohon Bersiap &amp; Luruskan Shaf</div>
+    </div>
+  </div>
+
   <audio id="snd-reminder" src="./audio/beep.wav" preload="auto"></audio>
 
   <script>
@@ -424,6 +519,31 @@
     };
 
     let lastReminderKey = "";
+    let isAdzanWaitActive = false;
+    let wakeLockSentinel = null;
+
+    async function requestScreenWakeLock() {
+      try {
+        if (!("wakeLock" in navigator) || typeof navigator.wakeLock.request !== "function") {
+          return;
+        }
+        if (wakeLockSentinel && !wakeLockSentinel.released) {
+          return;
+        }
+        wakeLockSentinel = await navigator.wakeLock.request("screen");
+        wakeLockSentinel.addEventListener("release", () => {
+          wakeLockSentinel = null;
+        });
+      } catch (err) {
+        // Diabaikan jika browser/perangkat TV membatasi atau menolak wake lock
+      }
+    }
+
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible") {
+        requestScreenWakeLock();
+      }
+    });
 
     function playFallbackBeep(frequency = 740, duration = 0.25) {
       try {
@@ -449,20 +569,24 @@
       }
     }
 
-    function playReminderBeep() {
+    function playReminderBeep(times = 10, gapMs = 800) {
       const audioEl = document.getElementById("snd-reminder");
-      if (!audioEl) {
-        playFallbackBeep(780, 0.35);
-        return;
-      }
-      try {
-        audioEl.currentTime = 0;
-        const promise = audioEl.play();
-        if (promise && typeof promise.catch === "function") {
-          promise.catch(() => playFallbackBeep(780, 0.35));
-        }
-      } catch (err) {
-        playFallbackBeep(780, 0.35);
+      for (let i = 0; i < times; i++) {
+        setTimeout(() => {
+          if (!audioEl) {
+            playFallbackBeep(780, 0.25);
+            return;
+          }
+          try {
+            audioEl.currentTime = 0;
+            const promise = audioEl.play();
+            if (promise && typeof promise.catch === "function") {
+              promise.catch(() => playFallbackBeep(780, 0.25));
+            }
+          } catch (err) {
+            playFallbackBeep(780, 0.25);
+          }
+        }, i * gapMs);
       }
     }
 
@@ -595,6 +719,28 @@
       }
     }
 
+    function updateAdzanWaitOverlay(show, sholatName = "", diffSecs = 0) {
+      const overlayEl = document.getElementById("adzan-wait-overlay");
+      const sholatEl = document.getElementById("adzan-wait-sholat");
+      const timerEl = document.getElementById("adzan-wait-timer");
+      if (!overlayEl || !sholatEl || !timerEl) return;
+
+      isAdzanWaitActive = show;
+      if (!show) {
+        overlayEl.classList.remove("is-visible");
+        timerEl.classList.remove("warning");
+        return;
+      }
+
+      const safeSecs = Math.max(0, diffSecs);
+      const mins = Math.floor(safeSecs / 60);
+      const secs = safeSecs % 60;
+      sholatEl.textContent = sholatName.toUpperCase();
+      timerEl.textContent = `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+      timerEl.classList.toggle("warning", safeSecs <= 10 && safeSecs > 0);
+      overlayEl.classList.add("is-visible");
+    }
+
     function checkStatus() {
       const jadwal = JSON.parse(localStorage.getItem("jadwalSholat"));
       if (!jadwal) return;
@@ -628,13 +774,20 @@
         }
         const diffSecsToNext = nextTargetSecs - nowSecs;
         const leadMins = REMINDER_LEAD_MINUTES[next] ?? 5;
-        if (diffSecsToNext === leadMins * 60) {
+        const leadSecs = leadMins * 60;
+
+        if (diffSecsToNext > 0 && diffSecsToNext <= leadSecs) {
+          updateAdzanWaitOverlay(true, next, diffSecsToNext);
           const reminderKey = `${todayKey}-${next}-${leadMins}`;
           if (lastReminderKey !== reminderKey) {
             lastReminderKey = reminderKey;
             playReminderBeep();
           }
+        } else {
+          updateAdzanWaitOverlay(false);
         }
+      } else {
+        updateAdzanWaitOverlay(false);
       }
 
       Object.entries(jadwal).forEach(([name, time]) => {
@@ -688,6 +841,13 @@
       }, 350);
     }
 
+    requestScreenWakeLock();
+    setInterval(() => {
+      if (document.visibilityState === "visible") {
+        requestScreenWakeLock();
+      }
+    }, 25000);
+
     setInterval(updateDateTime, 1000);
     setInterval(checkStatus, 1000);
     setInterval(rotateHadist, 15000);
@@ -700,6 +860,7 @@
     // ============================================================================
     const JAM_MASJID_DURATION_MS = 35000; // Durasi tampil 35 detik agar seluruh informasi sempat terbaca
     setTimeout(() => {
+      if (isAdzanWaitActive) return; // Tahan rotasi ke tv.html selama hitung mundur menjelang adzan berlangsung
       window.location.href = `./tv.html?v=${Date.now()}`;
     }, JAM_MASJID_DURATION_MS);
   </script>
