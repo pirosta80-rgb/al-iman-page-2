@@ -1,240 +1,358 @@
-<!DOCTYPE html>
-<html lang="id">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Iqomah - Masjid Al-Iman</title>
-  <style>
-    :root {
-      --bg-base: #071021;
-      --accent: #34d399;
-      --gold: #fbbf24;
-      --danger: #f87171;
+<!DOCTYPE html> <!-- Mendefinisikan dokumen menggunakan standar HTML5 -->
+<html lang="id"> <!-- Menetapkan bahasa utama halaman sebagai Bahasa Indonesia -->
+<head> <!-- Bagian kepala dokumen untuk metadata, judul, dan gaya CSS -->
+  <meta charset="UTF-8" /> <!-- Mengatur encoding karakter UTF-8 agar simbol/huruf tampil benar -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" /> <!-- Mengatur skala tampilan responsif di layar TV maupun tablet -->
+  <title>Iqomah - Masjid Al-Iman</title> <!-- Judul halaman yang muncul di tab browser -->
+  <style> /* Blok gaya visual CSS halaman iqomah */
+    :root { /* Variabel warna utama agar konsisten di seluruh halaman */
+      --bg-base: #071021; /* Warna latar belakang dasar biru gelap */
+      --accent: #34d399; /* Warna aksen hijau zamrud */
+      --gold: #fbbf24; /* Warna emas untuk angka timer utama */
+      --danger: #f87171; /* Warna merah terang untuk peringatan detik akhir */
     }
 
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
+    * { /* Selector universal untuk seluruh elemen HTML */
+      margin: 0; /* Menghapus margin bawaan browser */
+      padding: 0; /* Menghapus padding bawaan browser */
+      box-sizing: border-box; /* Menghitung border dan padding di dalam lebar/tinggi elemen */
     }
 
-    body {
-      background-color: var(--bg-base);
-      color: #f8fafc;
-      height: 100vh;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      align-items: center;
-      font-family: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
-      overflow: hidden;
-      position: relative;
+    body { /* Gaya utama badan halaman */
+      background-color: var(--bg-base); /* Warna latar cadangan jika gambar belum termuat */
+      color: #f8fafc; /* Warna teks utama putih keabu-abuan */
+      height: 100vh; /* Tinggi penuh setara tinggi viewport layar */
+      display: flex; /* Menggunakan flexbox untuk menengahkan konten */
+      flex-direction: column; /* Menyusun elemen secara vertikal */
+      justify-content: center; /* Menengahkan elemen secara vertikal */
+      align-items: center; /* Menengahkan elemen secara horizontal */
+      font-family: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, sans-serif; /* Rangkaian font sistem yang bersih */
+      overflow: hidden; /* Menyembunyikan scrollbar agar pas di layar TV */
+      position: relative; /* Menjadikan body acuan posisi elemen di dalamnya */
     }
 
-    .iqomah-bg {
-      position: fixed;
-      inset: 0;
-      z-index: 0;
-      background-color: var(--bg-base);
-      background-image:
-        linear-gradient(180deg, rgba(7, 16, 33, 0.72) 0%, rgba(7, 16, 33, 0.86) 100%),
-        var(--bg-img, url("./img/bg-masjid.jpg"));
-      background-position: center;
-      background-size: cover;
-      background-repeat: no-repeat;
+    .iqomah-bg { /* Lapisan latar belakang gambar masjid */
+      position: fixed; /* Menempel penuh ke layar meski ada perubahan elemen */
+      inset: 0; /* Mengisi seluruh sisi atas, kanan, bawah, dan kiri */
+      z-index: 0; /* Menempatkan latar belakang di lapisan paling bawah */
+      background-color: var(--bg-base); /* Warna dasar sebelum gambar tampil */
+      background-image: /* Menggabungkan gradasi gelap dengan variabel gambar latar */
+        linear-gradient(180deg, rgba(7, 16, 33, 0.72) 0%, rgba(7, 16, 33, 0.86) 100%), /* Lapisan gelap transparan agar teks kontras */
+        var(--bg-img, url("./img/bg-masjid.jpg")); /* Gambar latar utama dengan fallback ./img/bg-masjid.jpg */
+      background-position: center; /* Memusatkan posisi gambar latar */
+      background-size: cover; /* Menyesuaikan ukuran gambar agar memenuhi layar tanpa distorsi */
+      background-repeat: no-repeat; /* Mencegah gambar latar berulang */
     }
 
-    .glass-container {
-      position: relative;
-      z-index: 1;
-      background: rgba(15, 23, 42, 0.82);
-      backdrop-filter: blur(14px);
-      border: 1px solid rgba(148, 163, 184, 0.24);
-      border-top: 4px solid var(--accent);
-      padding: 56px 90px;
-      border-radius: 36px;
-      text-align: center;
-      box-shadow: 0 25px 50px rgba(0, 0, 0, 0.45);
-      max-width: 92vw;
+    .glass-container { /* Kotak utama bergaya kaca transparan di tengah layar */
+      position: relative; /* Memposisikan kotak relatif terhadap alur dokumen */
+      z-index: 1; /* Menempatkan kotak di atas lapisan latar belakang */
+      background: rgba(15, 23, 42, 0.82); /* Latar semi-transparan gelap */
+      backdrop-filter: blur(14px); /* Efek blur di belakang kotak kaca */
+      border: 1px solid rgba(148, 163, 184, 0.24); /* Garis batas tipis lembut */
+      border-top: 4px solid var(--accent); /* Garis aksen tebal di bagian atas kotak */
+      padding: 56px 90px; /* Ruang dalam kotak yang lega untuk tampilan TV */
+      border-radius: 36px; /* Sudut membulat besar */
+      text-align: center; /* Meratakan teks di tengah */
+      box-shadow: 0 25px 50px rgba(0, 0, 0, 0.45); /* Bayangan dalam untuk memberi kedalaman */
+      max-width: 92vw; /* Membatasi lebar maksimal agar tidak melebar keluar layar */
     }
 
-    h1 {
-      font-size: 3rem;
-      color: #f8fafc;
-      letter-spacing: 6px;
-      margin-bottom: 24px;
-      text-transform: uppercase;
-      font-weight: 700;
+    h1 { /* Gaya judul utama di dalam kotak iqomah */
+      font-size: 3rem; /* Ukuran huruf judul besar */
+      color: #f8fafc; /* Warna huruf putih terang */
+      letter-spacing: 6px; /* Jarak antar huruf agar tampil tegas */
+      margin-bottom: 24px; /* Jarak bawah ke angka timer */
+      text-transform: uppercase; /* Mengubah teks menjadi huruf kapital semua */
+      font-weight: 700; /* Ketebalan huruf tebal */
     }
 
-    h1 span {
-      color: var(--accent);
-      font-weight: 900;
+    h1 span { /* Gaya kata penekanan di dalam judul h1 */
+      color: var(--accent); /* Warna hijau zamrud */
+      font-weight: 900; /* Ketebalan huruf ekstra tebal */
     }
 
-    #timer {
-      font-size: 15rem;
-      font-weight: 900;
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      font-variant-numeric: tabular-nums;
-      line-height: 0.95;
-      color: var(--gold);
-      text-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
-      margin: 16px 0;
+    #timer { /* Gaya angka hitung mundur utama (MM:SS) */
+      font-size: 15rem; /* Ukuran angka sangat besar untuk keterbacaan jarak jauh di TV */
+      font-weight: 900; /* Ketebalan angka maksimal */
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; /* Font monospace agar lebar digit stabil */
+      font-variant-numeric: tabular-nums; /* Menyamakan lebar angka agar tidak bergeser saat detik berganti */
+      line-height: 0.95; /* Tinggi baris rapat agar angka proporsional */
+      color: var(--gold); /* Warna emas utama */
+      text-shadow: 0 10px 30px rgba(0, 0, 0, 0.5); /* Bayangan di balik angka */
+      margin: 16px 0; /* Jarak atas dan bawah timer */
     }
 
-    .status-text {
-      font-size: 1.85rem;
-      letter-spacing: 3px;
-      color: #a7f3d0;
-      margin-top: 22px;
-      text-transform: uppercase;
-      font-weight: 700;
+    .status-text { /* Gaya teks status di bawah timer */
+      font-size: 1.85rem; /* Ukuran teks status */
+      letter-spacing: 3px; /* Jarak antar huruf */
+      color: #a7f3d0; /* Warna hijau mint lembut */
+      margin-top: 22px; /* Jarak dari elemen di atasnya */
+      text-transform: uppercase; /* Huruf kapital semua */
+      font-weight: 700; /* Tebal huruf */
     }
 
-    .warning {
-      color: var(--danger) !important;
-      animation: blink 1s infinite;
-      text-shadow: 0 0 40px rgba(248, 113, 113, 0.45) !important;
+    .imam-info { /* Gaya baris informasi nama imam yang bertugas */
+      display: none; /* Disembunyikan secara default hingga nama imam ditemukan */
+      margin-top: 16px; /* Jarak dari teks status */
+      font-size: 2.0rem; /* Ukuran huruf nama imam */
+      letter-spacing: 1.5px; /* Spasi huruf ringan */
+      color: #f8fafc; /* Warna label putih terang */
+      font-weight: 600; /* Ketebalan sedang-tebal */
     }
 
-    @keyframes blink {
-      0% { opacity: 1; transform: scale(1); }
-      50% { opacity: 0.72; transform: scale(1.02); }
-      100% { opacity: 1; transform: scale(1); }
+    .imam-info.is-visible { /* Kelas aktif saat nama imam tersedia */
+      display: block; /* Menampilkan baris informasi imam */
     }
 
-    @media (max-width: 1024px) {
-      h1 { font-size: 2rem; letter-spacing: 3px; }
-      #timer { font-size: 8.5rem; }
-      .glass-container { padding: 36px 24px; width: 92%; }
-      .status-text { font-size: 1.25rem; }
+    .imam-info span { /* Gaya nama imam di dalam elemen .imam-info */
+      color: var(--gold); /* Warna emas agar nama imam menonjol */
+      font-weight: 800; /* Ketebalan huruf tegas */
     }
-  </style>
-</head>
-<body>
-  <div id="iqomah-bg" class="iqomah-bg"></div>
 
-  <div class="glass-container">
-    <h1>WAKTU <span>ADZAN &amp; IQOMAH</span></h1>
-    <div id="timer">15:00</div>
-    <div id="status-label" class="status-text">Menuju Ibadah Sholat</div>
+    .warning { /* Gaya peringatan saat sisa waktu <= 10 detik */
+      color: var(--danger) !important; /* Mengubah warna angka menjadi merah peringatan */
+      animation: blink 1s infinite; /* Menjalankan animasi berkedip tiap 1 detik */
+      text-shadow: 0 0 40px rgba(248, 113, 113, 0.45) !important; /* Cahaya merah lembut di sekitar angka */
+    }
+
+    @keyframes blink { /* Definisi animasi kedip peringatan */
+      0% { opacity: 1; transform: scale(1); } /* Kondisi awal normal */
+      50% { opacity: 0.72; transform: scale(1.02); } /* Sedikit meredup dan membesar halus */
+      100% { opacity: 1; transform: scale(1); } /* Kembali ke kondisi normal */
+    }
+
+    @media (max-width: 1024px) { /* Penyesuaian tampilan untuk layar tablet atau layar lebih kecil */
+      h1 { font-size: 2rem; letter-spacing: 3px; } /* Mengecilkan ukuran judul dan jarak huruf */
+      #timer { font-size: 8.5rem; } /* Mengecilkan ukuran angka timer agar muat di layar tablet */
+      .glass-container { padding: 36px 24px; width: 92%; } /* Menyesuaikan padding dan lebar kotak */
+      .status-text { font-size: 1.25rem; } /* Mengecilkan teks status */
+      .imam-info { font-size: 1.15rem; } /* Mengecilkan teks nama imam */
+    }
+  </style> <!-- Akhir blok gaya CSS -->
+</head> <!-- Akhir bagian head -->
+<body> <!-- Awal isi tampilan halaman -->
+  <div id="iqomah-bg" class="iqomah-bg"></div> <!-- Elemen latar belakang gambar masjid -->
+
+  <div class="glass-container"> <!-- Wadah utama tampilan iqomah -->
+    <h1>WAKTU <span>ADZAN &amp; IQOMAH</span></h1> <!-- Judul utama halaman -->
+    <div id="timer">15:00</div> <!-- Tampilan hitung mundur iqomah -->
+    <div id="status-label" class="status-text">Menuju Ibadah Sholat</div> <!-- Keterangan status proses iqomah -->
+    <div id="imam-info" class="imam-info">Imam: <span id="imam-name"></span></div> <!-- Tempat menampilkan nama imam dari CSV -->
   </div>
 
-  <!-- Elemen audio dari folder ./audio/ -->
-  <audio id="snd-tick" src="./audio/beep.wav" preload="auto"></audio>
-  <audio id="snd-done" src="./audio/beep4.mp3" preload="auto"></audio>
+  <!-- Elemen audio dari folder ./audio/ --> <!-- Komentar penanda sumber file audio lokal -->
+  <audio id="snd-tick" src="./audio/beep.wav" preload="auto"></audio> <!-- Audio beep pendek untuk detik akhir -->
+  <audio id="snd-done" src="./audio/beep4.mp3" preload="auto"></audio> <!-- Audio beep penanda saat hitungan selesai -->
 
-  <script>
-    const IQOMAH_SECONDS_SUBUH = 15 * 60; // Durasi iqomah Subuh (15 menit)
-    const IQOMAH_SECONDS_OTHER = 12 * 60; // Durasi iqomah selain Subuh (12 menit)
+  <script> // Awal skrip logika JavaScript
+    const IQOMAH_SECONDS_SUBUH = 15 * 60; // Durasi iqomah Subuh (15 menit = 900 detik)
+    const IQOMAH_SECONDS_OTHER = 12 * 60; // Durasi iqomah selain Subuh (12 menit = 720 detik)
     const AFTER_FINISH_DELAY_MS = 20000; // Jeda sebelum kembali ke jam-masjid.html setelah hitungan selesai (20 detik)
-    const RETURN_TO_JAM_MASJID_URL = "./jam-masjid.html";
+    const RETURN_TO_JAM_MASJID_URL = "./jam-masjid.html"; // URL tujuan saat kembali ke halaman jam masjid
 
-    const urlParams = new URLSearchParams(window.location.search);
-    const sholatParam = (urlParams.get("sholat") || "").trim().toLowerCase();
-    const isSubuh = sholatParam === "subuh" || sholatParam === "fajr";
-    const IQOMAH_SECONDS = isSubuh ? IQOMAH_SECONDS_SUBUH : IQOMAH_SECONDS_OTHER;
+    const urlParams = new URLSearchParams(window.location.search); // Membaca query string pada URL saat ini
+    const sholatRaw = (urlParams.get("sholat") || "").trim(); // Mengambil nilai parameter ?sholat= dan menghapus spasi berlebih
+    const sholatParam = sholatRaw.toLowerCase(); // Mengubah nama sholat menjadi huruf kecil untuk pencocokan
+    const isSubuh = sholatParam === "subuh" || sholatParam === "fajr"; // Mengecek apakah waktu sholat yang aktif adalah Subuh
+    const IQOMAH_SECONDS = isSubuh ? IQOMAH_SECONDS_SUBUH : IQOMAH_SECONDS_OTHER; // Menentukan durasi iqomah sesuai jenis sholat
 
-    (function resolveIqomahBackground() {
-      const candidates = [
-        "./img/bg-masjid.webp",
-      ];
-      const bgEl = document.getElementById("iqomah-bg");
-      if (!bgEl) return;
+    function normalizePrayerKey(name) { // Menyamakan variasi penulisan nama sholat menjadi kunci standar
+      const n = (name || "").trim().toLowerCase(); // Normalisasi teks input menjadi huruf kecil tanpa spasi tepi
+      if (n === "subuh" || n === "fajr") return "subuh"; // Pemetaan Subuh / Fajr ke awalan kolom subuh_imam
+      if (n === "dzuhur" || n === "zuhur" || n === "dhuhur" || n === "dhuhr" || n === "jumat" || n === "jum'at") return "dzuhur"; // Pemetaan Dzuhur dan variasinya ke awalan dzuhur_imam
+      if (n === "ashar" || n === "asar" || n === "asr") return "ashar"; // Pemetaan Ashar dan variasinya ke awalan ashar_imam
+      if (n === "maghrib" || n === "magrib") return "maghrib"; // Pemetaan Maghrib dan variasinya ke awalan maghrib_imam
+      if (n === "isya" || n === "isha") return "isya"; // Pemetaan Isya dan variasinya ke awalan isya_imam
+      return n; // Mengembalikan teks asli jika tidak cocok dengan daftar standar
+    }
 
-      function tryNext(idx) {
-        if (idx >= candidates.length) return;
-        const probe = new Image();
-        probe.onload = () => {
-          bgEl.style.setProperty("--bg-img", `url("${candidates[idx]}")`);
-        };
-        probe.onerror = () => tryNext(idx + 1);
-        probe.src = `${candidates[idx]}?v=${Date.now()}`;
+    function formatLocalDateYmd(dateObj = new Date()) { // Mengubah objek Date menjadi format YYYY-MM-DD sesuai waktu lokal perangkat
+      const y = dateObj.getFullYear(); // Mengambil tahun 4 digit
+      const m = String(dateObj.getMonth() + 1).padStart(2, "0"); // Mengambil bulan (01-12) dengan nol di depan jika 1 digit
+      const d = String(dateObj.getDate()).padStart(2, "0"); // Mengambil tanggal (01-31) dengan nol di depan jika 1 digit
+      return `${y}-${m}-${d}`; // Menggabungkan menjadi format YYYY-MM-DD (cocok dengan kolom tanggal di CSV)
+    }
+
+    function parseCsvLine(line) { // Memecah satu baris teks CSV menjadi array kolom dengan aman
+      const delimiter = (line.match(/;/g) || []).length > (line.match(/,/g) || []).length ? ";" : ","; // Mendeteksi pemisah kolom (; atau ,)
+      const cells = []; // Menyimpan hasil kolom pada baris tersebut
+      let current = ""; // Menampung karakter yang sedang dibaca untuk satu kolom
+      let inQuotes = false; // Menandai apakah posisi pembacaan sedang berada di dalam tanda kutip ganda
+
+      for (let i = 0; i < line.length; i++) { // Melakukan iterasi tiap karakter pada baris CSV
+        const ch = line[i]; // Karakter saat ini
+        if (ch === '"') { // Jika menemukan tanda kutip ganda
+          if (inQuotes && line[i + 1] === '"') { // Jika ada tanda kutip ganda berurutan ("") di dalam kutipan
+            current += '"'; // Menambahkan satu karakter kutip literal
+            i++; // Melewati karakter kutip kedua agar tidak diproses dua kali
+          } else {
+            inQuotes = !inQuotes; // Mengubah status masuk/keluar tanda kutip
+          }
+        } else if (ch === delimiter && !inQuotes) { // Jika menemukan pemisah kolom di luar tanda kutip
+          cells.push(current.trim()); // Menyimpan isi kolom yang sudah di-trim ke array cells
+          current = ""; // Mereset penampung untuk kolom berikutnya
+        } else {
+          current += ch; // Menambahkan karakter ke kolom aktif
+        }
+      }
+      cells.push(current.trim()); // Memasukkan kolom terakhir setelah loop selesai
+      return cells; // Mengembalikan array kolom
+    }
+
+    function extractImamFromCsv(csvText, targetSholat, nowDate = new Date()) { // Mencari nama imam dari CSV berdasarkan tanggal hari ini dan kolom <sholat>_imam
+      const cleanText = (csvText || "").replace(/^\uFEFF/, ""); // Menghapus karakter BOM UTF-8 jika file CSV disimpan dengan BOM
+      const lines = cleanText // Memecah teks CSV menjadi daftar baris
+        .split(/\r?\n/) // Mendukung pemisah baris Windows (\r\n) maupun Unix (\n)
+        .map((l) => l.trim()) // Menghapus spasi kosong di awal/akhir tiap baris
+        .filter((l) => l.length > 0); // Membuang baris kosong agar tidak mengganggu parsing
+      if (lines.length < 2) return ""; // Mengembalikan kosong jika CSV tidak punya header atau baris data
+
+      const targetKey = normalizePrayerKey(targetSholat); // Kunci waktu sholat standar (subuh, dzuhur, ashar, maghrib, isya)
+      if (!targetKey) return ""; // Jika parameter sholat kosong, kembalikan string kosong
+
+      const headers = parseCsvLine(lines[0]).map((h) => h.trim().toLowerCase()); // Membaca nama-nama kolom pada baris header CSV
+      const tanggalIdx = headers.indexOf("tanggal"); // Mencari indeks kolom "tanggal"
+      const imamColName = `${targetKey}_imam`; // Membentuk nama kolom target, misalnya "dzuhur_imam"
+      const imamColIdx = headers.indexOf(imamColName); // Mencari indeks kolom "<sholat>_imam"
+
+      if (tanggalIdx === -1 || imamColIdx === -1) return ""; // Keluar jika kolom tanggal atau kolom imam tidak ditemukan
+
+      const todayYmd = formatLocalDateYmd(nowDate); // Mendapatkan tanggal hari ini dalam format YYYY-MM-DD
+
+      for (let i = 1; i < lines.length; i++) { // Menelusuri seluruh baris data mulai setelah header
+        const cols = parseCsvLine(lines[i]); // Memecah baris data menjadi array kolom
+        const rowDate = (cols[tanggalIdx] || "").trim(); // Mengambil nilai tanggal pada baris tersebut
+        if (rowDate === todayYmd) { // Jika tanggal baris cocok dengan tanggal hari ini
+          return (cols[imamColIdx] || "").trim(); // Mengembalikan nama imam pada kolom "<sholat>_imam"
+        }
       }
 
-      tryNext(0);
+      return ""; // Mengembalikan string kosong jika tanggal hari ini tidak ada di CSV
+    }
+
+    async function loadImamFromRawatibCsv() { // Mengambil file ./jadwal-rawatib.csv dan menampilkan nama imam di layar
+      const imamWrapEl = document.getElementById("imam-info"); // Elemen pembungkus teks imam
+      const imamNameEl = document.getElementById("imam-name"); // Elemen span tempat nama imam ditulis
+      if (!imamWrapEl || !imamNameEl || !sholatParam) return; // Hentikan jika elemen atau parameter sholat tidak ada
+
+      try { // Blok penanganan error saat mengambil file CSV
+        const res = await fetch(`./jadwal-rawatib.csv?v=${Date.now()}`, { cache: "no-store" }); // Mengambil CSV terbaru dengan cache-buster
+        if (!res.ok) return; // Keluar jika respons HTTP gagal (misalnya 404)
+        const csvText = await res.text(); // Membaca isi file CSV sebagai teks
+        const imam = extractImamFromCsv(csvText, sholatParam); // Mengekstrak nama imam untuk waktu sholat & tanggal hari ini
+        if (imam) { // Jika nama imam ditemukan dan tidak kosong
+          imamNameEl.textContent = imam; // Menampilkan nama imam ke layar
+          imamWrapEl.classList.add("is-visible"); // Memunculkan elemen informasi imam
+        } else { // Jika nama imam kosong
+          imamNameEl.textContent = ""; // Mengosongkan teks nama imam
+          imamWrapEl.classList.remove("is-visible"); // Menyembunyikan elemen informasi imam
+        }
+      } catch (err) { // Jika terjadi error jaringan atau pembacaan file
+        imamWrapEl.classList.remove("is-visible"); // Menyembunyikan informasi imam agar tampilan tetap bersih
+      }
+    }
+
+    (function resolveIqomahBackground() { // IIFE untuk memuat gambar latar belakang secara aman
+      const candidates = [ // Daftar kandidat path gambar latar
+        "./img/bg-masjid.webp", // Path gambar latar utama
+      ];
+      const bgEl = document.getElementById("iqomah-bg"); // Mengambil elemen latar belakang
+      if (!bgEl) return; // Keluar jika elemen tidak ditemukan
+
+      function tryNext(idx) { // Fungsi rekursif untuk mencoba kandidat gambar berikutnya jika gagal
+        if (idx >= candidates.length) return; // Berhenti jika semua kandidat sudah dicoba
+        const probe = new Image(); // Membuat objek Image untuk menguji apakah file gambar dapat dimuat
+        probe.onload = () => { // Dijalankan jika gambar berhasil dimuat
+          bgEl.style.setProperty("--bg-img", `url("${candidates[idx]}")`); // Mengatur variabel CSS latar belakang
+        };
+        probe.onerror = () => tryNext(idx + 1); // Mencoba kandidat berikutnya jika gagal memuat
+        probe.src = `${candidates[idx]}?v=${Date.now()}`; // Memicu pemuatan gambar dengan cache-buster
+      }
+
+      tryNext(0); // Memulai pengujian dari kandidat pertama
     })();
 
-    let remainingSec = IQOMAH_SECONDS;
-    const timerEl = document.getElementById("timer");
-    const statusEl = document.getElementById("status-label");
-    const sndTick = document.getElementById("snd-tick");
-    const sndDone = document.getElementById("snd-done");
+    let remainingSec = IQOMAH_SECONDS; // Menyimpan sisa waktu iqomah dalam satuan detik
+    const timerEl = document.getElementById("timer"); // Elemen tampilan angka hitung mundur
+    const statusEl = document.getElementById("status-label"); // Elemen tampilan teks status
+    const sndTick = document.getElementById("snd-tick"); // Elemen audio beep pendek
+    const sndDone = document.getElementById("snd-done"); // Elemen audio beep akhir
 
-    function playBeep(frequency = 440, duration = 0.2) {
-      try {
-        const AudioCtx = window.AudioContext || window.webkitAudioContext;
-        if (!AudioCtx) return;
-        const context = new AudioCtx();
-        const oscillator = context.createOscillator();
-        const gainNode = context.createGain();
+    function playBeep(frequency = 440, duration = 0.2) { // Generator bunyi cadangan menggunakan Web Audio API
+      try { // Menjaga agar tidak error jika Web Audio diblokir browser
+        const AudioCtx = window.AudioContext || window.webkitAudioContext; // Mengambil konstruktor AudioContext
+        if (!AudioCtx) return; // Keluar jika browser tidak mendukung Web Audio API
+        const context = new AudioCtx(); // Membuat konteks audio baru
+        const oscillator = context.createOscillator(); // Membuat sumber gelombang suara
+        const gainNode = context.createGain(); // Membuat pengatur volume suara
 
-        oscillator.type = "sine";
-        oscillator.frequency.setValueAtTime(frequency, context.currentTime);
+        oscillator.type = "sine"; // Menggunakan gelombang sinus yang halus
+        oscillator.frequency.setValueAtTime(frequency, context.currentTime); // Menetapkan frekuensi nada (Hz)
 
-        gainNode.gain.setValueAtTime(0.1, context.currentTime);
-        gainNode.gain.exponentialRampToValueAtTime(0.01, context.currentTime + duration);
+        gainNode.gain.setValueAtTime(0.1, context.currentTime); // Menetapkan volume awal
+        gainNode.gain.exponentialRampToValueAtTime(0.01, context.currentTime + duration); // Menurunkan volume secara halus hingga akhir durasi
 
-        oscillator.connect(gainNode);
-        gainNode.connect(context.destination);
+        oscillator.connect(gainNode); // Menghubungkan oscillator ke pengatur volume
+        gainNode.connect(context.destination); // Menghubungkan ke output audio perangkat
 
-        oscillator.start();
-        oscillator.stop(context.currentTime + duration);
-      } catch (err) {
+        oscillator.start(); // Memulai bunyi
+        oscillator.stop(context.currentTime + duration); // Menghentikan bunyi setelah durasi selesai
+      } catch (err) { // Mengabaikan error pembatasan audio pada TV/browser
         // Abaikan jika browser TV memblokir audio otomatis
       }
     }
 
-    function playAudioFile(audioEl, fallbackFreq = 660, fallbackDur = 0.2) {
-      if (!audioEl) {
-        playBeep(fallbackFreq, fallbackDur);
-        return;
+    function playAudioFile(audioEl, fallbackFreq = 660, fallbackDur = 0.2) { // Memutar file audio dengan fallback Web Audio API
+      if (!audioEl) { // Jika elemen <audio> tidak ditemukan
+        playBeep(fallbackFreq, fallbackDur); // Memutar nada cadangan
+        return; // Keluar dari fungsi
       }
-      try {
-        audioEl.currentTime = 0;
-        const promise = audioEl.play();
-        if (promise && typeof promise.catch === "function") {
-          promise.catch(() => playBeep(fallbackFreq, fallbackDur));
+      try { // Mencoba memutar file audio
+        audioEl.currentTime = 0; // Mengulang posisi audio ke awal (0 detik)
+        const promise = audioEl.play(); // Memulai pemutaran audio
+        if (promise && typeof promise.catch === "function") { // Jika browser mengembalikan Promise
+          promise.catch(() => playBeep(fallbackFreq, fallbackDur)); // Pakai nada cadangan jika autoplay ditolak
         }
-      } catch (err) {
-        playBeep(fallbackFreq, fallbackDur);
+      } catch (err) { // Jika pemutaran melempar error sinkron
+        playBeep(fallbackFreq, fallbackDur); // Pakai nada cadangan
       }
     }
 
-    function renderTimer() {
-      const mins = Math.floor(remainingSec / 60);
-      const secs = remainingSec % 60;
-      timerEl.textContent = `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+    function renderTimer() { // Mengubah sisa detik menjadi format MM:SS di layar
+      const mins = Math.floor(remainingSec / 60); // Menghitung jumlah menit tersisa
+      const secs = remainingSec % 60; // Menghitung sisa detik di luar menit penuh
+      timerEl.textContent = `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`; // Menampilkan format 2 digit MM:SS
     }
 
-    renderTimer();
+    renderTimer(); // Menampilkan waktu awal segera saat halaman dibuka
+    loadImamFromRawatibCsv(); // Memuat dan menampilkan nama imam dari jadwal-rawatib.csv
 
-    const countdownInterval = setInterval(() => {
-      remainingSec--;
-      if (remainingSec < 0) remainingSec = 0;
+    const countdownInterval = setInterval(() => { // Menjalankan hitung mundur setiap 1000 ms (1 detik)
+      remainingSec--; // Mengurangi sisa waktu sebanyak 1 detik
+      if (remainingSec < 0) remainingSec = 0; // Menjaga agar sisa waktu tidak bernilai negatif
 
-      renderTimer();
+      renderTimer(); // Memperbarui tampilan angka timer di layar
 
-      if (remainingSec <= 10 && remainingSec > 0) {
-        timerEl.classList.add("warning");
+      if (remainingSec <= 10 && remainingSec > 0) { // Saat tersisa 10 detik terakhir
+        timerEl.classList.add("warning"); // Mengaktifkan gaya warna merah dan kedip peringatan
       }
 
-      if (remainingSec <= 5 && remainingSec > 0) {
-        playAudioFile(sndTick, 660, 0.1);
+      if (remainingSec <= 5 && remainingSec > 0) { // Saat tersisa 5 detik terakhir
+        playAudioFile(sndTick, 660, 0.1); // Memutar bunyi beep tiap detik
       }
 
-      if (remainingSec === 0) {
-        playAudioFile(sndDone, 880, 1.5);
-        clearInterval(countdownInterval);
-        if (statusEl) {
-          statusEl.textContent = "Luruskan & Rapatkan Shaf • Sholat Dimulai";
+      if (remainingSec === 0) { // Saat hitung mundur iqomah mencapai 00:00
+        playAudioFile(sndDone, 880, 1.5); // Memutar bunyi beep penanda selesai
+        clearInterval(countdownInterval); // Menghentikan interval hitung mundur
+        if (statusEl) { // Jika elemen status tersedia
+          statusEl.textContent = "Luruskan & Rapatkan Shaf • Sholat Dimulai"; // Memperbarui pesan status akhir
         }
-        setTimeout(() => {
-          window.location.href = `${RETURN_TO_JAM_MASJID_URL}?v=${Date.now()}`;
-        }, AFTER_FINISH_DELAY_MS);
+        setTimeout(() => { // Menunggu jeda beberapa detik sebelum kembali ke jam-masjid.html
+          window.location.href = `${RETURN_TO_JAM_MASJID_URL}?v=${Date.now()}`; // Mengarahkan kembali ke jam-masjid.html dengan cache-buster
+        }, AFTER_FINISH_DELAY_MS); // Durasi jeda sebelum pindah halaman
       }
-    }, 1000);
-  </script>
-</body>
-</html>
+    }, 1000); // Interval 1 detik
+  </script> <!-- Akhir skrip JavaScript -->
+</body> <!-- Akhir isi halaman -->
+</html> <!-- Akhir dokumen HTML -->

@@ -1,896 +1,919 @@
-<!DOCTYPE html>
-<html lang="id">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Jam Masjid & Waktu Sholat - TV Display</title>
-  <style>
-    :root {
-      --bg-base: #071021;
-      --bg-elevated: #0d1b2e;
-      --card-bg: rgba(15, 23, 42, 0.82);
-      --card-active-bg: rgba(6, 78, 59, 0.78);
-      --bar-bg: rgba(7, 16, 33, 0.90);
-      --border-subtle: rgba(148, 163, 184, 0.22);
-      --emerald: #34d399;
-      --emerald-deep: #10b981;
-      --gold: #fbbf24;
-      --text-primary: #f8fafc;
-      --text-secondary: #cbd5e1;
-      --text-muted: #94a3b8;
+<!DOCTYPE html> <!-- Mendefinisikan tipe dokumen HTML5 -->
+<html lang="id"> <!-- Menetapkan bahasa halaman sebagai Bahasa Indonesia -->
+<head> <!-- Bagian kepala dokumen untuk metadata, judul, dan gaya CSS -->
+  <meta charset="UTF-8" /> <!-- Mengatur encoding karakter UTF-8 agar huruf dan simbol tampil benar -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" /> <!-- Mengatur viewport responsif untuk layar TV maupun tablet -->
+  <title>Jam Masjid &amp; Waktu Sholat - TV Display</title> <!-- Judul tab/halaman browser -->
+  <style> /* Awal blok gaya CSS internal */
+    :root { /* Variabel warna utama agar tampilan konsisten */
+      --bg-base: #071021; /* Warna dasar gelap */
+      --bg-elevated: #0d1b2e; /* Warna permukaan gelap yang lebih terang */
+      --card-bg: rgba(15, 23, 42, 0.82); /* Latar kartu semi-transparan */
+      --card-active-bg: rgba(6, 78, 59, 0.78); /* Latar kartu waktu sholat berikutnya */
+      --bar-bg: rgba(7, 16, 33, 0.90); /* Latar bilah bawah/footer */
+      --border-subtle: rgba(148, 163, 184, 0.22); /* Garis batas tipis lembut */
+      --emerald: #34d399; /* Warna aksen hijau zamrud */
+      --emerald-deep: #10b981; /* Warna hijau aksen lebih pekat */
+      --gold: #fbbf24; /* Warna emas untuk jam dan waktu unggulan */
+      --text-primary: #f8fafc; /* Warna teks utama */
+      --text-secondary: #cbd5e1; /* Warna teks sekunder */
+      --text-muted: #94a3b8; /* Warna teks redup */
     }
 
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
+    * { /* Selector universal untuk seluruh elemen HTML */
+      margin: 0; /* Menghapus margin bawaan browser */
+      padding: 0; /* Menghapus padding bawaan browser */
+      box-sizing: border-box; /* Menghitung padding dan border di dalam lebar/tinggi elemen */
     }
 
-    html, body {
-      width: 100%;
-      height: 100%;
-      overflow: hidden;
-      font-family: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
-      color: var(--text-primary);
-      background-color: var(--bg-base);
+    html, body { /* Gaya dasar root html dan body */
+      width: 100%; /* Lebar penuh layar */
+      height: 100%; /* Tinggi penuh layar */
+      overflow: hidden; /* Menyembunyikan scrollbar pada tampilan TV */
+      font-family: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, sans-serif; /* Rangkaian font sistem yang bersih */
+      color: var(--text-primary); /* Warna teks utama */
+      background-color: var(--bg-base); /* Warna latar cadangan */
     }
 
-    /* BACKGROUND SENADA TV.HTML + FOTO BG-MASJID */
-    .tv-bg {
-      position: fixed;
-      inset: 0;
-      z-index: 0;
-      background-color: var(--bg-base);
-      background-image:
-        radial-gradient(circle at 15% 12%, rgba(16, 185, 129, 0.16), transparent 45%),
-        radial-gradient(circle at 85% 85%, rgba(251, 191, 36, 0.09), transparent 45%),
-        linear-gradient(180deg, rgba(7, 16, 33, 0.76) 0%, rgba(10, 22, 41, 0.88) 100%),
-        var(--bg-img, url("./img/bg-masjid.webp"));
-      background-position: center;
-      background-size: cover;
-      background-repeat: no-repeat;
+    /* BACKGROUND SENADA TV.HTML + FOTO BG-MASJID */ /* Penanda lapisan background */
+    .tv-bg { /* Lapisan latar belakang gambar masjid penuh layar */
+      position: fixed; /* Menempel penuh di layar */
+      inset: 0; /* Mengisi seluruh sisi atas, kanan, bawah, dan kiri */
+      z-index: 0; /* Menempatkan di lapisan paling bawah */
+      background-color: var(--bg-base); /* Warna dasar sebelum gambar tampil */
+      background-image: /* Menggabungkan gradasi dan variabel gambar latar */
+        radial-gradient(circle at 15% 12%, rgba(16, 185, 129, 0.12), transparent 45%), /* Cahaya hijau lembut di pojok kiri atas */
+        radial-gradient(circle at 85% 85%, rgba(251, 191, 36, 0.06), transparent 45%), /* Cahaya emas lembut di pojok kanan bawah */
+        linear-gradient(180deg, rgba(7, 16, 33, 0.35) 0%, rgba(10, 22, 41, 0.50) 100%), /* Lapisan gelap transparan agar foto masjid jelas namun teks tetap terbaca */
+        var(--bg-img, url("./img/bg-masjid.webp")); /* Gambar latar masjid dengan fallback */
+      background-position: center; /* Memusatkan posisi gambar */
+      background-size: cover; /* Menyesuaikan gambar agar memenuhi layar */
+      background-repeat: no-repeat; /* Mencegah pengulangan gambar */
     }
 
-    .tv-layout {
-      position: relative;
-      z-index: 1;
-      height: 100vh;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
+    .tv-layout { /* Wadah utama susunan vertikal layar TV */
+      position: relative; /* Acuan posisi relatif */
+      z-index: 1; /* Berada di atas lapisan background */
+      height: 100vh; /* Tinggi penuh layar */
+      display: flex; /* Menggunakan flexbox */
+      flex-direction: column; /* Menyusun elemen secara vertikal */
+      justify-content: space-between; /* Membagi ruang atas, tengah, dan bawah */
     }
 
-    /* RUNNING TEXT BESAR & PELAN (TANPA NAMA MASJID) */
-    .marquee-bar {
-      height: 76px;
-      flex-shrink: 0;
-      display: flex;
-      align-items: center;
-      overflow: hidden;
-      background: linear-gradient(90deg, rgba(6, 78, 59, 0.92), rgba(15, 23, 42, 0.94), rgba(6, 78, 59, 0.92));
-      border-bottom: 2px solid rgba(52, 211, 153, 0.45);
-      box-shadow: 0 6px 24px rgba(0, 0, 0, 0.35);
+    /* RUNNING TEXT BESAR & PELAN (TANPA NAMA MASJID) */ /* Penanda bilah teks berjalan */
+    .marquee-bar { /* Bilah running text di bagian paling atas */
+      height: 76px; /* Tinggi bilah running text */
+      flex-shrink: 0; /* Mencegah tinggi bilah menyusut */
+      display: flex; /* Menggunakan flexbox */
+      align-items: center; /* Menengahkan teks secara vertikal */
+      overflow: hidden; /* Menyembunyikan teks yang keluar area bilah */
+      background: linear-gradient(90deg, rgba(6, 78, 59, 0.92), rgba(15, 23, 42, 0.94), rgba(6, 78, 59, 0.92)); /* Gradasi latar bilah */
+      border-bottom: 2px solid rgba(52, 211, 153, 0.45); /* Garis batas bawah hijau transparan */
+      box-shadow: 0 6px 24px rgba(0, 0, 0, 0.35); /* Bayangan di bawah bilah */
     }
 
-    .marquee-track {
-      display: inline-block;
-      white-space: nowrap;
-      padding-left: 100%;
-      animation: marqueeScroll 50s linear infinite;
-      font-size: 1.85rem;
-      font-weight: 800;
-      letter-spacing: 0.03em;
-      color: var(--gold);
-      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
+    .marquee-track { /* Jalur teks berjalan */
+      display: inline-block; /* Membuat lebar menyesuaikan panjang teks */
+      white-space: nowrap; /* Menjaga teks tetap dalam satu baris */
+      padding-left: 100%; /* Memulai posisi teks dari sisi kanan */
+      animation: marqueeScroll 50s linear infinite; /* Animasi geser teks pelan terus-menerus */
+      font-size: 1.85rem; /* Ukuran huruf running text */
+      font-weight: 800; /* Ketebalan huruf tebal */
+      letter-spacing: 0.03em; /* Spasi antar huruf */
+      color: var(--gold); /* Warna teks emas */
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.45); /* Bayangan teks */
     }
 
-    @keyframes marqueeScroll {
-      0% { transform: translateX(0); }
-      100% { transform: translateX(-100%); }
+    @keyframes marqueeScroll { /* Animasi pergeseran horizontal running text */
+      0% { transform: translateX(0); } /* Posisi awal */
+      100% { transform: translateX(-100%); } /* Bergeser penuh ke kiri */
     }
 
-    /* KONTEN UTAMA: NAMA MASJID DI ATAS, KARTU SHOLAT DITARIK KE BAWAH */
-    .main-stage {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      padding: 18px 36px 22px;
-      max-width: 1640px;
-      width: 100%;
-      margin: 0 auto;
+    /* KONTEN UTAMA: NAMA MASJID DI ATAS, KARTU SHOLAT DITARIK KE BAWAH */ /* Penanda area konten tengah */
+    .main-stage { /* Kontainer utama bagian tengah */
+      flex: 1; /* Mengisi sisa ruang vertikal yang tersedia */
+      display: flex; /* Menggunakan flexbox */
+      flex-direction: column; /* Menyusun panel atas dan grid kartu sholat secara vertikal */
+      justify-content: space-between; /* Menempatkan panel identitas di atas dan kartu sholat di bawah */
+      padding: 18px 36px 22px; /* Jarak tepi dalam konten utama */
+      max-width: 1640px; /* Batas lebar maksimal di layar lebar */
+      width: 100%; /* Lebar penuh sesuai kontainer */
+      margin: 0 auto; /* Menengahkan konten secara horizontal */
     }
 
-    /* PANEL HEADER IDENTITAS MASJID & TANGGAL (TEPAT DI BAWAH RUNNING TEXT) */
-    .top-panel {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 20px;
-      background: var(--card-bg);
-      border: 1px solid var(--border-subtle);
-      border-top: 4px solid var(--emerald-deep);
-      border-radius: 22px;
-      padding: 18px 30px;
-      backdrop-filter: blur(12px);
-      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.32);
+    /* PANEL HEADER IDENTITAS MASJID & TANGGAL (TEPAT DI BAWAH RUNNING TEXT) */ /* Penanda panel atas */
+    .top-panel { /* Kotak informasi identitas masjid dan tanggal */
+      display: flex; /* Menggunakan flexbox */
+      flex-wrap: wrap; /* Membungkus baris jika lebar layar menyempit */
+      align-items: center; /* Menengahkan isi secara vertikal */
+      justify-content: space-between; /* Memisahkan blok kiri dan kanan */
+      gap: 20px; /* Jarak antar elemen */
+      background: var(--card-bg); /* Latar semi-transparan */
+      border: 1px solid var(--border-subtle); /* Garis batas tipis */
+      border-top: 4px solid var(--emerald-deep); /* Garis aksen hijau di sisi atas */
+      border-radius: 22px; /* Sudut membulat */
+      padding: 18px 30px; /* Ruang dalam panel */
+      backdrop-filter: blur(12px); /* Efek blur di belakang panel */
+      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.32); /* Bayangan panel */
     }
 
-    .mosque-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 4px 12px;
-      border-radius: 999px;
-      font-size: 0.78rem;
-      font-weight: 800;
-      text-transform: uppercase;
-      letter-spacing: 0.1em;
-      color: var(--emerald);
-      background: rgba(16, 185, 129, 0.14);
-      border: 1px solid rgba(52, 211, 153, 0.35);
-      margin-bottom: 8px;
+    .mosque-badge { /* Label kecil di atas judul masjid */
+      display: inline-flex; /* Menggunakan inline-flex */
+      align-items: center; /* Menengahkan ikon dan teks */
+      gap: 8px; /* Jarak ikon dan teks */
+      padding: 4px 12px; /* Ruang dalam badge */
+      border-radius: 999px; /* Bentuk kapsul */
+      font-size: 0.78rem; /* Ukuran huruf badge */
+      font-weight: 800; /* Ketebalan huruf */
+      text-transform: uppercase; /* Huruf kapital semua */
+      letter-spacing: 0.1em; /* Spasi huruf */
+      color: var(--emerald); /* Warna teks hijau */
+      background: rgba(16, 185, 129, 0.14); /* Latar hijau transparan */
+      border: 1px solid rgba(52, 211, 153, 0.35); /* Garis batas hijau tipis */
+      margin-bottom: 8px; /* Jarak bawah ke judul masjid */
     }
 
-    .mosque-title {
-      font-size: 1.95rem;
-      line-height: 1.15;
-      font-weight: 900;
-      letter-spacing: 0.02em;
-      color: var(--text-primary);
+    .mosque-title { /* Judul nama masjid */
+      font-size: 1.95rem; /* Ukuran huruf judul masjid */
+      line-height: 1.15; /* Tinggi baris */
+      font-weight: 900; /* Ketebalan ekstra tebal */
+      letter-spacing: 0.02em; /* Spasi huruf ringan */
+      color: var(--text-primary); /* Warna putih terang */
     }
 
-    .mosque-address {
-      font-size: 0.95rem;
-      font-weight: 500;
-      color: var(--text-secondary);
-      margin-top: 5px;
+    .mosque-address { /* Alamat lokasi masjid */
+      font-size: 0.95rem; /* Ukuran huruf alamat */
+      font-weight: 500; /* Ketebalan sedang */
+      color: var(--text-secondary); /* Warna abu terang */
+      margin-top: 5px; /* Jarak dari judul masjid */
     }
 
-    .date-wrap {
-      text-align: right;
+    .date-wrap { /* Blok informasi wilayah dan tanggal di sisi kanan panel */
+      text-align: right; /* Rata kanan di layar lebar */
     }
 
-    .location-label {
-      font-size: 1.25rem;
-      font-weight: 800;
-      color: var(--gold);
+    .location-label { /* Label wilayah waktu sholat */
+      font-size: 1.25rem; /* Ukuran huruf label wilayah */
+      font-weight: 800; /* Ketebalan tebal */
+      color: var(--gold); /* Warna emas */
     }
 
-    .gregorian-date {
-      font-size: 1.05rem;
-      font-weight: 600;
-      color: var(--text-secondary);
-      margin-top: 3px;
+    .gregorian-date { /* Teks tanggal Masehi */
+      font-size: 1.05rem; /* Ukuran huruf tanggal Masehi */
+      font-weight: 600; /* Ketebalan semi-tebal */
+      color: var(--text-secondary); /* Warna abu terang */
+      margin-top: 3px; /* Jarak atas */
     }
 
-    .hijri-date {
-      font-size: 1.15rem;
-      font-weight: 700;
-      color: var(--emerald);
-      margin-top: 4px;
+    .hijri-date { /* Teks tanggal Hijriah */
+      font-size: 1.15rem; /* Ukuran huruf tanggal Hijriah */
+      font-weight: 700; /* Ketebalan tebal */
+      color: var(--emerald); /* Warna hijau zamrud */
+      margin-top: 4px; /* Jarak atas */
     }
 
-    /* 6 KARTU WAKTU SHOLAT (DITARIK KE BAWAH TEPAT DI ATAS FOOTER) */
-    .prayers-grid {
-      display: grid;
-      grid-template-columns: repeat(6, minmax(0, 1fr));
-      gap: 18px;
-      margin-top: auto;
+    /* 6 KARTU WAKTU SHOLAT (DITARIK KE BAWAH TEPAT DI ATAS FOOTER) */ /* Penanda grid 6 waktu sholat */
+    .prayers-grid { /* Grid 6 kolom untuk Subuh, Syuruq, Dzuhur, Ashar, Maghrib, Isya */
+      display: grid; /* Menggunakan CSS Grid */
+      grid-template-columns: repeat(6, minmax(0, 1fr)); /* 6 kolom sama lebar */
+      gap: 18px; /* Jarak antar kartu */
+      margin-top: auto; /* Mendorong grid ke bagian bawah area konten */
     }
 
-    .prayer-card {
-      background: var(--card-bg);
-      border: 1px solid var(--border-subtle);
-      border-top: 4px solid rgba(52, 211, 153, 0.55);
-      border-radius: 20px;
-      padding: 20px 14px;
-      text-align: center;
-      backdrop-filter: blur(12px);
-      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.28);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: space-between;
-      min-height: 196px;
-      transition: transform 0.3s ease, border-color 0.3s ease, background 0.3s ease, box-shadow 0.3s ease;
+    .prayer-card { /* Gaya tiap kartu waktu sholat */
+      background: var(--card-bg); /* Latar semi-transparan */
+      border: 1px solid var(--border-subtle); /* Garis batas tipis */
+      border-top: 4px solid rgba(52, 211, 153, 0.55); /* Garis aksen atas */
+      border-radius: 20px; /* Sudut membulat */
+      padding: 20px 14px; /* Ruang dalam kartu */
+      text-align: center; /* Rata tengah */
+      backdrop-filter: blur(12px); /* Efek blur latar belakang */
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.28); /* Bayangan kartu */
+      display: flex; /* Menggunakan flexbox */
+      flex-direction: column; /* Menyusun nama, jam, dan hitungan mundur secara vertikal */
+      align-items: center; /* Menengahkan horizontal */
+      justify-content: space-between; /* Membagi jarak vertikal */
+      min-height: 196px; /* Tinggi minimal kartu */
+      transition: transform 0.3s ease, border-color 0.3s ease, background 0.3s ease, box-shadow 0.3s ease; /* Transisi halus saat berubah status */
     }
 
-    .prayer-name {
-      font-size: 1.1rem;
-      font-weight: 800;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      color: var(--emerald);
+    .prayer-name { /* Nama waktu sholat di kartu */
+      font-size: 1.1rem; /* Ukuran huruf nama sholat */
+      font-weight: 800; /* Ketebalan tebal */
+      letter-spacing: 0.08em; /* Spasi huruf */
+      text-transform: uppercase; /* Huruf kapital semua */
+      color: var(--emerald); /* Warna hijau zamrud */
     }
 
-    .prayer-time {
-      font-size: 2.85rem;
-      font-weight: 900;
-      letter-spacing: -0.02em;
-      color: var(--text-primary);
-      margin: 10px 0;
-      font-variant-numeric: tabular-nums;
+    .prayer-time { /* Jam jadwal sholat (HH:MM) */
+      font-size: 2.85rem; /* Ukuran angka jam besar */
+      font-weight: 900; /* Ketebalan maksimal */
+      letter-spacing: -0.02em; /* Kerapatan spasi angka */
+      color: var(--text-primary); /* Warna putih terang */
+      margin: 10px 0; /* Jarak atas dan bawah */
+      font-variant-numeric: tabular-nums; /* Lebar digit konsisten */
     }
 
-    .prayer-countdown {
-      min-height: 36px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      padding: 4px 14px;
-      border-radius: 999px;
-      font-size: 1.05rem;
-      font-weight: 800;
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      color: transparent;
-      background: transparent;
+    .prayer-countdown { /* Badge hitung mundur menuju waktu sholat berikutnya */
+      min-height: 36px; /* Tinggi minimal badge */
+      display: inline-flex; /* Menggunakan inline-flex */
+      align-items: center; /* Menengahkan vertikal */
+      justify-content: center; /* Menengahkan horizontal */
+      padding: 4px 14px; /* Ruang dalam badge */
+      border-radius: 999px; /* Bentuk kapsul */
+      font-size: 1.05rem; /* Ukuran huruf hitung mundur */
+      font-weight: 800; /* Ketebalan tebal */
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; /* Font monospace untuk angka timer */
+      color: transparent; /* Transparan saat tidak aktif */
+      background: transparent; /* Transparan saat tidak aktif */
     }
 
-    .prayer-card.is-next {
-      background: var(--card-active-bg);
-      border-color: rgba(52, 211, 153, 0.85);
-      border-top: 4px solid var(--gold);
-      transform: translateY(-5px);
-      box-shadow: 0 16px 34px rgba(16, 185, 129, 0.26);
+    .prayer-card.is-next { /* Gaya kartu waktu sholat terdekat berikutnya */
+      background: var(--card-active-bg); /* Latar hijau gelap menonjol */
+      border-color: rgba(52, 211, 153, 0.85); /* Garis batas hijau lebih terang */
+      border-top: 4px solid var(--gold); /* Aksen emas di bagian atas kartu aktif */
+      transform: translateY(-5px); /* Mengangkat kartu sedikit ke atas */
+      box-shadow: 0 16px 34px rgba(16, 185, 129, 0.26); /* Bayangan hijau lembut */
     }
 
-    .prayer-card.is-next .prayer-name {
-      color: var(--gold);
+    .prayer-card.is-next .prayer-name { /* Warna nama sholat pada kartu aktif */
+      color: var(--gold); /* Warna emas */
     }
 
     .prayer-card.is-next .prayer-countdown,
-    .prayer-countdown.is-active {
-      color: var(--text-primary);
-      background: rgba(7, 16, 33, 0.72);
-      border: 1px solid rgba(52, 211, 153, 0.5);
+    .prayer-countdown.is-active { /* Tampilan badge hitung mundur saat aktif */
+      color: var(--text-primary); /* Warna teks putih terang */
+      background: rgba(7, 16, 33, 0.72); /* Latar gelap kapsul */
+      border: 1px solid rgba(52, 211, 153, 0.5); /* Garis batas hijau */
     }
 
-    /* OVERLAY TIMER WAKTU TUNGGU MENJELANG ADZAN (MIRIP IQOMAH.HTML) */
-    .adzan-wait-overlay {
-      position: fixed;
-      inset: 0;
-      z-index: 50;
-      display: none;
-      align-items: center;
-      justify-content: center;
-      background: rgba(7, 16, 33, 0.76);
-      backdrop-filter: blur(8px);
-      padding: 24px;
+    /* OVERLAY TIMER WAKTU TUNGGU MENJELANG ADZAN (MIRIP IQOMAH.HTML) */ /* Penanda layar hitung mundur menjelang adzan */
+    .adzan-wait-overlay { /* Lapisan overlay penuh layar saat menjelang adzan */
+      position: fixed; /* Menempel penuh di layar */
+      inset: 0; /* Mengisi seluruh sisi layar */
+      z-index: 50; /* Berada di atas elemen utama */
+      display: none; /* Tersembunyi secara default */
+      align-items: center; /* Menengahkan vertikal */
+      justify-content: center; /* Menengahkan horizontal */
+      background: rgba(7, 16, 33, 0.76); /* Latar gelap semi-transparan */
+      backdrop-filter: blur(8px); /* Efek blur di belakang overlay */
+      padding: 24px; /* Ruang tepi layar */
     }
 
-    .adzan-wait-overlay.is-visible {
-      display: flex;
+    .adzan-wait-overlay.is-visible { /* Menampilkan overlay saat waktu tunggu adzan aktif */
+      display: flex; /* Mengaktifkan flex display */
     }
 
-    .adzan-wait-card {
-      background: rgba(15, 23, 42, 0.90);
-      backdrop-filter: blur(14px);
-      border: 1px solid rgba(148, 163, 184, 0.26);
-      border-top: 4px solid var(--emerald);
-      padding: 52px 84px;
-      border-radius: 36px;
-      text-align: center;
-      box-shadow: 0 25px 50px rgba(0, 0, 0, 0.55);
-      max-width: 92vw;
+    .adzan-wait-card { /* Kotak utama hitung mundur menjelang adzan */
+      background: rgba(15, 23, 42, 0.90); /* Latar kotak gelap transparan */
+      backdrop-filter: blur(14px); /* Efek blur di belakang kotak */
+      border: 1px solid rgba(148, 163, 184, 0.26); /* Garis batas tipis */
+      border-top: 4px solid var(--emerald); /* Garis aksen hijau di atas kotak */
+      padding: 52px 84px; /* Ruang dalam kotak */
+      border-radius: 36px; /* Sudut membulat besar */
+      text-align: center; /* Rata tengah */
+      box-shadow: 0 25px 50px rgba(0, 0, 0, 0.55); /* Bayangan kotak */
+      max-width: 92vw; /* Batas lebar maksimal */
     }
 
-    .adzan-wait-title {
-      font-size: 2.75rem;
-      color: #f8fafc;
-      letter-spacing: 5px;
-      margin-bottom: 18px;
-      text-transform: uppercase;
-      font-weight: 700;
+    .adzan-wait-title { /* Judul pada overlay menjelang adzan */
+      font-size: 2.75rem; /* Ukuran huruf judul */
+      color: #f8fafc; /* Warna putih terang */
+      letter-spacing: 5px; /* Spasi huruf */
+      margin-bottom: 18px; /* Jarak bawah ke timer */
+      text-transform: uppercase; /* Huruf kapital semua */
+      font-weight: 700; /* Ketebalan tebal */
     }
 
-    .adzan-wait-title span {
-      color: var(--emerald);
-      font-weight: 900;
+    .adzan-wait-title span { /* Nama waktu sholat yang ditunggu */
+      color: var(--emerald); /* Warna hijau zamrud */
+      font-weight: 900; /* Ketebalan ekstra tebal */
     }
 
-    .adzan-wait-timer {
-      font-size: 13.5rem;
-      font-weight: 900;
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      font-variant-numeric: tabular-nums;
-      line-height: 0.95;
-      color: var(--gold);
-      text-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
-      margin: 14px 0;
+    .adzan-wait-timer { /* Angka hitung mundur menjelang adzan */
+      font-size: 13.5rem; /* Ukuran angka sangat besar */
+      font-weight: 900; /* Ketebalan maksimal */
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; /* Font monospace */
+      font-variant-numeric: tabular-nums; /* Lebar angka tetap */
+      line-height: 0.95; /* Tinggi baris */
+      color: var(--gold); /* Warna emas */
+      text-shadow: 0 10px 30px rgba(0, 0, 0, 0.5); /* Bayangan angka */
+      margin: 14px 0; /* Jarak atas dan bawah */
     }
 
-    .adzan-wait-timer.warning {
-      color: #f87171;
-      animation: waitBlink 1s infinite;
+    .adzan-wait-timer.warning { /* Gaya peringatan pada 10 detik terakhir menjelang adzan */
+      color: #f87171; /* Warna merah terang */
+      animation: waitBlink 1s infinite; /* Animasi kedip tiap 1 detik */
     }
 
-    .adzan-wait-status {
-      font-size: 1.7rem;
-      letter-spacing: 2.5px;
-      color: #a7f3d0;
-      margin-top: 20px;
-      text-transform: uppercase;
-      font-weight: 700;
+    .adzan-wait-status { /* Teks imbauan di bawah timer menjelang adzan */
+      font-size: 1.7rem; /* Ukuran huruf status */
+      letter-spacing: 2.5px; /* Spasi huruf */
+      color: #a7f3d0; /* Warna hijau mint */
+      margin-top: 20px; /* Jarak atas */
+      text-transform: uppercase; /* Huruf kapital semua */
+      font-weight: 700; /* Ketebalan tebal */
     }
 
-    @keyframes waitBlink {
-      0%, 100% { opacity: 1; transform: scale(1); }
-      50% { opacity: 0.74; transform: scale(1.02); }
+    @keyframes waitBlink { /* Animasi kedip peringatan detik akhir */
+      0%, 100% { opacity: 1; transform: scale(1); } /* Kondisi normal */
+      50% { opacity: 0.74; transform: scale(1.02); } /* Sedikit meredup dan membesar */
     }
 
-    /* FOOTER JAM DIGITAL & HADIST */
-    .bottom-bar {
-      min-height: 116px;
-      flex-shrink: 0;
-      padding: 16px 36px;
-      background: var(--bar-bg);
-      border-top: 1px solid var(--border-subtle);
-      backdrop-filter: blur(14px);
-      box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.32);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 28px;
+    /* FOOTER JAM DIGITAL & HADIST */ /* Penanda bilah bawah */
+    .bottom-bar { /* Bilah footer berisi jam digital dan hadist */
+      min-height: 116px; /* Tinggi minimal footer */
+      flex-shrink: 0; /* Mencegah footer menyusut */
+      padding: 16px 36px; /* Ruang dalam footer */
+      background: var(--bar-bg); /* Latar gelap semi-transparan */
+      border-top: 1px solid var(--border-subtle); /* Garis batas atas */
+      backdrop-filter: blur(14px); /* Efek blur latar belakang */
+      box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.32); /* Bayangan ke atas */
+      display: flex; /* Menggunakan flexbox */
+      align-items: center; /* Menengahkan vertikal */
+      justify-content: space-between; /* Memisahkan jam di kiri dan hadist di kanan */
+      gap: 28px; /* Jarak antara jam dan kotak hadist */
     }
 
-    .digital-clock {
-      font-size: 3.4rem;
-      font-weight: 900;
-      line-height: 1;
-      color: var(--gold);
-      background: rgba(15, 23, 42, 0.85);
-      border: 1px solid rgba(251, 191, 36, 0.35);
-      border-radius: 16px;
-      padding: 14px 24px;
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      font-variant-numeric: tabular-nums;
-      white-space: nowrap;
+    .digital-clock { /* Tampilan jam digital HH:MM:SS */
+      font-size: 3.4rem; /* Ukuran angka jam digital */
+      font-weight: 900; /* Ketebalan maksimal */
+      line-height: 1; /* Tinggi baris */
+      color: var(--gold); /* Warna emas */
+      background: rgba(15, 23, 42, 0.85); /* Latar kotak jam */
+      border: 1px solid rgba(251, 191, 36, 0.35); /* Garis batas emas tipis */
+      border-radius: 16px; /* Sudut membulat */
+      padding: 14px 24px; /* Ruang dalam kotak jam */
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; /* Font monospace */
+      font-variant-numeric: tabular-nums; /* Lebar angka tidak bergeser */
+      white-space: nowrap; /* Mencegah jam terpotong ke baris baru */
     }
 
-    .hadith-box {
-      flex: 1;
-      min-width: 0;
-      padding-left: 24px;
-      border-left: 4px solid var(--emerald-deep);
+    .hadith-box { /* Kotak teks hadist di sebelah kanan jam */
+      flex: 1; /* Mengisi sisa lebar footer */
+      min-width: 0; /* Mencegah overflow flex */
+      padding-left: 24px; /* Jarak kiri dari garis pemisah */
+      border-left: 4px solid var(--emerald-deep); /* Garis aksen hijau di kiri */
     }
 
-    .hadith-label {
-      font-size: 0.78rem;
-      font-weight: 800;
-      text-transform: uppercase;
-      letter-spacing: 0.14em;
-      color: var(--emerald);
-      margin-bottom: 4px;
+    .hadith-label { /* Label kecil "Mutiara Hadist" */
+      font-size: 0.78rem; /* Ukuran huruf label */
+      font-weight: 800; /* Ketebalan tebal */
+      text-transform: uppercase; /* Huruf kapital semua */
+      letter-spacing: 0.14em; /* Spasi huruf */
+      color: var(--emerald); /* Warna hijau zamrud */
+      margin-bottom: 4px; /* Jarak bawah */
     }
 
-    #hadith-text {
-      font-size: 1.4rem;
-      font-weight: 500;
-      font-style: italic;
-      line-height: 1.35;
-      color: var(--text-primary);
-      transition: opacity 0.35s ease;
+    #hadith-text { /* Isi kutipan hadist */
+      font-size: 1.4rem; /* Ukuran huruf hadist */
+      font-weight: 500; /* Ketebalan sedang */
+      font-style: italic; /* Gaya huruf miring */
+      line-height: 1.35; /* Tinggi baris */
+      color: var(--text-primary); /* Warna putih terang */
+      transition: opacity 0.35s ease; /* Transisi halus saat berganti hadist */
     }
 
-    @media (max-width: 1100px) {
-      .marquee-track {
-        font-size: 1.45rem;
+    @media (max-width: 1100px) { /* Penyesuaian layar tablet/menengah */
+      .marquee-track { /* Ukuran teks berjalan pada layar menengah */
+        font-size: 1.45rem; /* Perkecil ukuran huruf */
       }
-      .prayers-grid {
-        grid-template-columns: repeat(3, minmax(0, 1fr));
+      .prayers-grid { /* Grid kartu sholat pada layar menengah */
+        grid-template-columns: repeat(3, minmax(0, 1fr)); /* Menjadi 3 kolom */
       }
-      .digital-clock {
-        font-size: 2.3rem;
-        padding: 10px 18px;
+      .digital-clock { /* Ukuran jam digital pada layar menengah */
+        font-size: 2.3rem; /* Perkecil ukuran jam */
+        padding: 10px 18px; /* Sesuaikan padding */
       }
-      #hadith-text {
-        font-size: 1.15rem;
+      #hadith-text { /* Ukuran teks hadist pada layar menengah */
+        font-size: 1.15rem; /* Perkecil ukuran hadist */
       }
-      .adzan-wait-title {
-        font-size: 1.95rem;
-        letter-spacing: 3px;
+      .adzan-wait-title { /* Judul overlay pada layar menengah */
+        font-size: 1.95rem; /* Perkecil ukuran judul */
+        letter-spacing: 3px; /* Sesuaikan spasi huruf */
       }
-      .adzan-wait-timer {
-        font-size: 8.5rem;
+      .adzan-wait-timer { /* Timer overlay pada layar menengah */
+        font-size: 8.5rem; /* Perkecil ukuran angka timer */
       }
-      .adzan-wait-card {
-        padding: 36px 28px;
+      .adzan-wait-card { /* Padding kotak overlay pada layar menengah */
+        padding: 36px 28px; /* Sesuaikan ruang dalam */
       }
-      .adzan-wait-status {
-        font-size: 1.2rem;
+      .adzan-wait-status { /* Status overlay pada layar menengah */
+        font-size: 1.2rem; /* Perkecil ukuran status */
       }
     }
 
-    @media (max-width: 700px) {
-      html, body {
-        overflow: auto;
-        height: auto;
+    @media (max-width: 700px) { /* Penyesuaian layar ponsel/sempit */
+      html, body { /* Mengizinkan scroll vertikal pada layar sempit */
+        overflow: auto; /* Aktifkan scroll jika konten melebihi tinggi layar */
+        height: auto; /* Tinggi menyesuaikan isi */
       }
-      .tv-layout {
-        height: auto;
-        min-height: 100vh;
+      .tv-layout { /* Tinggi layout menyesuaikan konten pada layar sempit */
+        height: auto; /* Tinggi otomatis */
+        min-height: 100vh; /* Minimal setinggi layar */
       }
-      .main-stage {
-        gap: 28px;
+      .main-stage { /* Jarak antar elemen konten utama di layar sempit */
+        gap: 28px; /* Beri jarak antar bagian */
       }
-      .marquee-bar {
-        height: 62px;
+      .marquee-bar { /* Tinggi bilah running text di layar sempit */
+        height: 62px; /* Perkecil tinggi bilah */
       }
-      .marquee-track {
-        font-size: 1.2rem;
+      .marquee-track { /* Ukuran teks running text di layar sempit */
+        font-size: 1.2rem; /* Perkecil ukuran huruf */
       }
-      .prayers-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
+      .prayers-grid { /* Grid kartu sholat di layar sempit */
+        grid-template-columns: repeat(2, minmax(0, 1fr)); /* Menjadi 2 kolom */
       }
-      .date-wrap {
-        text-align: left;
+      .date-wrap { /* Rata kiri info tanggal di layar sempit */
+        text-align: left; /* Ubah perataan menjadi kiri */
       }
-      .bottom-bar {
-        flex-direction: column;
-        align-items: flex-start;
+      .bottom-bar { /* Susunan footer vertikal di layar sempit */
+        flex-direction: column; /* Susun ke bawah */
+        align-items: flex-start; /* Rata kiri */
       }
-      .hadith-box {
-        border-left: 0;
-        border-top: 3px solid var(--emerald-deep);
-        padding-left: 0;
-        padding-top: 12px;
-        width: 100%;
+      .hadith-box { /* Pindahkan garis pemisah hadist ke atas di layar sempit */
+        border-left: 0; /* Hapus garis kiri */
+        border-top: 3px solid var(--emerald-deep); /* Tambah garis atas */
+        padding-left: 0; /* Hapus padding kiri */
+        padding-top: 12px; /* Tambah padding atas */
+        width: 100%; /* Lebar penuh */
       }
     }
-  </style>
-</head>
-<body>
-  <div id="tv-bg" class="tv-bg"></div>
+  </style> <!-- Akhir blok gaya CSS internal -->
+</head> <!-- Akhir bagian head -->
+<body> <!-- Awal isi halaman -->
+  <div id="tv-bg" class="tv-bg"></div> <!-- Lapisan latar belakang gambar masjid -->
 
-  <div class="tv-layout">
-    <!-- RUNNING TEXT BESAR & PELAN (HANYA PESAN & IMBAUAN) -->
-    <div class="marquee-bar">
-      <div class="marquee-track">
+  <div class="tv-layout"> <!-- Wadah utama tata letak halaman -->
+    <!-- RUNNING TEXT BESAR & PELAN (HANYA PESAN & IMBAUAN) --> <!-- Komentar penanda running text -->
+    <div class="marquee-bar"> <!-- Bilah running text -->
+      <div class="marquee-track"> <!-- Teks imbauan yang berjalan -->
         Mohon luruskan dan rapatkan shaf sebelum sholat berjamaah &nbsp; ✦ &nbsp; Mohon aktifkan mode senyap / matikan nada dering ponsel selama berada di area masjid &nbsp; ✦ &nbsp; Mari makmurkan masjid dengan sholat berjamaah tepat waktu
-      </div>
-    </div>
+      </div> <!-- Akhir teks berjalan -->
+    </div> <!-- Akhir bilah running text -->
 
-    <!-- KONTEN UTAMA: NAMA MASJID DI ATAS, KARTU SHOLAT DI BAWAH -->
-    <main class="main-stage">
-      <section class="top-panel">
-        <div>
-          <div class="mosque-badge">Informasi Waktu Sholat</div>
-          <h1 class="mosque-title">Masjid Al-Iman • Perumahan Permata Wisata</h1>
-          <p class="mosque-address">Cimuning, Mustika Jaya, Kota Bekasi, Jawa Barat</p>
-        </div>
-        <div class="date-wrap">
-          <div class="location-label">Waktu Sholat Bekasi &amp; Sekitarnya</div>
-          <div id="date-display" class="gregorian-date"></div>
-          <div id="hijri-display" class="hijri-date"></div>
-        </div>
-      </section>
+    <!-- KONTEN UTAMA: NAMA MASJID DI ATAS, KARTU SHOLAT DI BAWAH --> <!-- Komentar penanda konten utama -->
+    <main class="main-stage"> <!-- Area konten utama -->
+      <section class="top-panel"> <!-- Panel identitas masjid dan tanggal -->
+        <div> <!-- Blok kiri: nama dan alamat masjid -->
+          <div class="mosque-badge">Informasi Waktu Sholat</div> <!-- Badge informasi -->
+          <h1 class="mosque-title">Masjid Al-Iman • Perumahan Permata Wisata</h1> <!-- Judul nama masjid -->
+          <p class="mosque-address">Cimuning, Mustika Jaya, Kota Bekasi, Jawa Barat</p> <!-- Alamat masjid -->
+        </div> <!-- Akhir blok kiri -->
+        <div class="date-wrap"> <!-- Blok kanan: wilayah dan tanggal -->
+          <div class="location-label">Waktu Sholat Bekasi &amp; Sekitarnya</div> <!-- Label wilayah -->
+          <div id="date-display" class="gregorian-date"></div> <!-- Tempat tanggal Masehi -->
+          <div id="hijri-display" class="hijri-date"></div> <!-- Tempat tanggal Hijriah -->
+        </div> <!-- Akhir blok kanan -->
+      </section> <!-- Akhir panel atas -->
 
-      <section id="prayer-cards" class="prayers-grid"></section>
-    </main>
+      <section id="prayer-cards" class="prayers-grid"></section> <!-- Wadah 6 kartu jadwal sholat yang diisi JavaScript -->
+    </main> <!-- Akhir area konten utama -->
 
-    <!-- JAM DIGITAL & HADIST -->
-    <footer class="bottom-bar">
-      <div id="digital-clock" class="digital-clock">00:00:00</div>
-      <div class="hadith-box">
-        <div class="hadith-label">Mutiara Hadist</div>
-        <p id="hadith-text">Memuat hadist...</p>
-      </div>
-    </footer>
-  </div>
+    <!-- JAM DIGITAL & HADIST --> <!-- Komentar penanda footer -->
+    <footer class="bottom-bar"> <!-- Bilah bawah -->
+      <div id="digital-clock" class="digital-clock">00:00:00</div> <!-- Jam digital realtime -->
+      <div class="hadith-box"> <!-- Kotak hadist -->
+        <div class="hadith-label">Mutiara Hadist</div> <!-- Label hadist -->
+        <p id="hadith-text">Memuat hadist...</p> <!-- Teks hadist yang berotasi -->
+      </div> <!-- Akhir kotak hadist -->
+    </footer> <!-- Akhir bilah bawah -->
+  </div> <!-- Akhir wadah tata letak -->
 
-  <!-- OVERLAY TIMER WAKTU TUNGGU MENJELANG ADZAN (2 MENIT SUBUH / 5 MENIT SELAIN SUBUH) -->
-  <div id="adzan-wait-overlay" class="adzan-wait-overlay" aria-live="polite">
-    <div class="adzan-wait-card">
-      <h2 class="adzan-wait-title">MENUJU ADZAN <span id="adzan-wait-sholat">SHOLAT</span></h2>
-      <div id="adzan-wait-timer" class="adzan-wait-timer">05:00</div>
-      <div id="adzan-wait-status" class="adzan-wait-status">Mohon Bersiap &amp; Luruskan Shaf</div>
-    </div>
-  </div>
+  <!-- OVERLAY TIMER WAKTU TUNGGU MENJELANG ADZAN (2 MENIT SUBUH / 5 MENIT SELAIN SUBUH) --> <!-- Penanda overlay hitung mundur menjelang adzan -->
+  <div id="adzan-wait-overlay" class="adzan-wait-overlay" aria-live="polite"> <!-- Wadah overlay menjelang adzan -->
+    <div class="adzan-wait-card"> <!-- Kartu hitung mundur menjelang adzan -->
+      <h2 class="adzan-wait-title">MENUJU ADZAN <span id="adzan-wait-sholat">SHOLAT</span></h2> <!-- Judul waktu sholat menjelang adzan -->
+      <div id="adzan-wait-timer" class="adzan-wait-timer">05:00</div> <!-- Angka hitung mundur menjelang adzan -->
+      <div id="adzan-wait-status" class="adzan-wait-status">Muadzin Dimohon Bersiap</div> <!-- Pesan status menjelang adzan -->
+    </div> <!-- Akhir kartu overlay -->
+  </div> <!-- Akhir wadah overlay -->
 
-  <audio id="snd-reminder" src="./audio/beep.wav" preload="auto"></audio>
-  <audio id="snd-wait-done" src="./audio/beep4.mp3" preload="auto"></audio>
+  <audio id="snd-reminder" src="./audio/beep.wav" preload="auto"></audio> <!-- File audio beep penanda sebelum adzan -->
+  <audio id="snd-wait-done" src="./audio/beep4.mp3" preload="auto"></audio> <!-- File audio beep saat waktu tunggu adzan selesai -->
 
-  <script>
-    const PRAYER_NAMES = {
-      Fajr: "Subuh",
-      Sunrise: "Syuruq",
-      Dhuhr: "Dzuhur",
-      Asr: "Ashar",
-      Maghrib: "Maghrib",
-      Isha: "Isya"
+  <script> // Awal skrip JavaScript
+    const PRAYER_NAMES = { // Pemetaan nama waktu sholat dari API ke istilah Bahasa Indonesia
+      Fajr: "Subuh", // Subuh
+      Sunrise: "Syuruq", // Syuruq / terbit matahari
+      Dhuhr: "Dzuhur", // Dzuhur
+      Asr: "Ashar", // Ashar
+      Maghrib: "Maghrib", // Maghrib
+      Isha: "Isya" // Isya
     };
 
-    const ADJUSTMENTS = {
-      Fajr: -20,
-      Sunrise: -3,
-      Dhuhr: 4,
-      Asr: 3,
-      Maghrib: 3,
-      Isha: 16
+    const ADJUSTMENTS = { // Koreksi menit tiap waktu sholat terhadap hasil API
+      Fajr: -20, // Koreksi Subuh (-20 menit)
+      Sunrise: -3, // Koreksi Syuruq (-3 menit)
+      Dhuhr: 4, // Koreksi Dzuhur (+4 menit)
+      Asr: 3, // Koreksi Ashar (+3 menit)
+      Maghrib: 3, // Koreksi Maghrib (+3 menit)
+      Isha: 205 // Koreksi Isya (+16 menit)
     };
 
-    const REMINDER_LEAD_MINUTES = {
-      Subuh: 2,
-      Dzuhur: 5,
-      Ashar: 5,
-      Maghrib: 5,
-      Isya: 5
+    const REMINDER_LEAD_MINUTES = { // Jeda menit menjelang adzan untuk memunculkan overlay & beep 10 detik awal
+      Subuh: 2, // 2 menit sebelum adzan Subuh
+      Dzuhur: 5, // 5 menit sebelum adzan Dzuhur
+      Ashar: 5, // 5 menit sebelum adzan Ashar
+      Maghrib: 5, // 5 menit sebelum adzan Maghrib
+      Isya: 5 // 5 menit sebelum adzan Isya
     };
 
-    let lastReminderKey = "";
-    let lastWaitDoneKey = "";
-    let isAdzanWaitActive = false;
-    let wakeLockSentinel = null;
+    const PRE_ADZAN_BEEP_SECONDS = 11; // Durasi bunyi beep penanda sebelum adzan: 10 detik awal saja
 
-    async function requestScreenWakeLock() {
-      try {
-        if (!("wakeLock" in navigator) || typeof navigator.wakeLock.request !== "function") {
-          return;
+    let lastReminderKey = ""; // Menyimpan kunci sesi pengingat agar tidak terpicu ulang di detik berikutnya
+    let lastWaitDoneKey = ""; // Menyimpan kunci penanda selesai hitung mundur menjelang adzan
+    let isAdzanWaitActive = false; // Menandai apakah overlay menjelang adzan sedang tampil
+    let preAdzanBeepInterval = null; // Menyimpan referensi interval beep 10 detik awal
+    let wakeLockSentinel = null; // Menyimpan referensi Screen Wake Lock agar layar TV tidak mati
+
+    async function requestScreenWakeLock() { // Meminta izin menjaga layar tetap menyala
+      try { // Blok aman jika browser tidak mendukung Wake Lock
+        if (!("wakeLock" in navigator) || typeof navigator.wakeLock.request !== "function") { // Cek dukungan API Wake Lock
+          return; // Keluar jika tidak didukung
         }
-        if (wakeLockSentinel && !wakeLockSentinel.released) {
-          return;
+        if (wakeLockSentinel && !wakeLockSentinel.released) { // Jika wake lock sudah aktif
+          return; // Tidak perlu meminta ulang
         }
-        wakeLockSentinel = await navigator.wakeLock.request("screen");
-        wakeLockSentinel.addEventListener("release", () => {
-          wakeLockSentinel = null;
+        wakeLockSentinel = await navigator.wakeLock.request("screen"); // Meminta wake lock layar
+        wakeLockSentinel.addEventListener("release", () => { // Saat wake lock dilepas oleh sistem
+          wakeLockSentinel = null; // Reset referensi
         });
-      } catch (err) {
+      } catch (err) { // Tangani error jika ditolak perangkat/browser
         // Diabaikan jika browser/perangkat TV membatasi atau menolak wake lock
       }
     }
 
-    document.addEventListener("visibilitychange", () => {
-      if (document.visibilityState === "visible") {
-        requestScreenWakeLock();
+    document.addEventListener("visibilitychange", () => { // Meminta ulang wake lock saat tab kembali aktif/terlihat
+      if (document.visibilityState === "visible") { // Jika halaman terlihat
+        requestScreenWakeLock(); // Aktifkan kembali wake lock
       }
     });
 
-    function playFallbackBeep(frequency = 740, duration = 0.2) {
-      try {
-        const AudioCtx = window.AudioContext || window.webkitAudioContext;
-        if (!AudioCtx) return;
-        const ctx = new AudioCtx();
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
+    function playFallbackBeep(frequency = 660, duration = 0.1) { // Nada cadangan Web Audio API (samakan frekuensi/durasi dengan iqomah.html)
+      try { // Blok aman agar tidak error saat audio diblokir browser
+        const AudioCtx = window.AudioContext || window.webkitAudioContext; // Ambil konstruktor AudioContext
+        if (!AudioCtx) return; // Keluar jika tidak tersedia
+        const ctx = new AudioCtx(); // Buat konteks audio baru
+        const osc = ctx.createOscillator(); // Buat sumber nada
+        const gain = ctx.createGain(); // Buat pengatur volume
 
-        osc.type = "sine";
-        osc.frequency.setValueAtTime(frequency, ctx.currentTime);
+        osc.type = "sine"; // Jenis gelombang sinus
+        osc.frequency.setValueAtTime(frequency, ctx.currentTime); // Set frekuensi nada (Hz)
 
-        gain.gain.setValueAtTime(0.12, ctx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + duration);
+        gain.gain.setValueAtTime(0.1, ctx.currentTime); // Set volume awal
+        gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + duration); // Redupkan volume secara halus
 
-        osc.connect(gain);
-        gain.connect(ctx.destination);
+        osc.connect(gain); // Hubungkan oscillator ke gain
+        gain.connect(ctx.destination); // Hubungkan ke output audio
 
-        osc.start();
-        osc.stop(ctx.currentTime + duration);
-      } catch (err) {
+        osc.start(); // Mulai bunyi
+        osc.stop(ctx.currentTime + duration); // Hentikan bunyi setelah durasi selesai
+      } catch (err) { // Abaikan pembatasan autoplay browser
         // Abaikan jika browser TV memblokir audio otomatis
       }
     }
 
-    function playReminderBeep(times = 10, gapMs = 1000) {
-      const audioEl = document.getElementById("snd-reminder");
-      for (let i = 0; i < times; i++) {
-        setTimeout(() => {
-          if (!audioEl) {
-            playFallbackBeep(780, 0.2);
-            return;
-          }
-          try {
-            audioEl.pause();
-            audioEl.currentTime = 0;
-            const promise = audioEl.play();
-            if (promise && typeof promise.catch === "function") {
-              promise.catch(() => playFallbackBeep(780, 0.2));
-            }
-          } catch (err) {
-            playFallbackBeep(780, 0.2);
-          }
-        }, i * gapMs);
+    function playSingleTickSound() { // Memainkan satu kali bunyi beep.wav seperti pola di iqomah.html
+      const audioEl = document.getElementById("snd-reminder"); // Ambil elemen audio beep.wav
+      if (!audioEl) { // Jika elemen tidak ditemukan
+        playFallbackBeep(660, 0.1); // Pakai nada cadangan 660 Hz (0.1 detik) seperti iqomah.html
+        return; // Keluar
       }
-    }
-
-    function playWaitDoneBeep() {
-      const audioEl = document.getElementById("snd-wait-done");
-      if (!audioEl) {
-        playFallbackBeep(880, 1.5);
-        return;
-      }
-      try {
-        audioEl.pause();
-        audioEl.currentTime = 0;
-        const promise = audioEl.play();
-        if (promise && typeof promise.catch === "function") {
-          promise.catch(() => playFallbackBeep(880, 1.5));
+      try { // Coba putar file audio
+        audioEl.currentTime = 0; // Kembalikan posisi audio ke detik ke-0
+        const promise = audioEl.play(); // Jalankan pemutaran
+        if (promise && typeof promise.catch === "function") { // Jika mengembalikan Promise
+          promise.catch(() => playFallbackBeep(660, 0.1)); // Pakai fallback jika autoplay diblokir
         }
-      } catch (err) {
-        playFallbackBeep(880, 1.5);
+      } catch (err) { // Jika gagal memutar sinkron
+        playFallbackBeep(660, 0.1); // Pakai fallback
       }
     }
 
-    (function resolveBackgroundImage() {
-      const candidates = [
-        "./img/bg-masjid.jpg",
-        "./img/bg-masjid.png",
-        "./img/bg-masjid.jpeg",
-        "./img/mosque1.png"
-      ];
-      const bgEl = document.getElementById("tv-bg");
-      if (!bgEl) return;
+    function stopPreAdzanBeep10Sec() { // Menghentikan interval beep 10 detik awal jika berjalan
+      if (preAdzanBeepInterval !== null) { // Jika interval aktif
+        clearInterval(preAdzanBeepInterval); // Hentikan interval
+        preAdzanBeepInterval = null; // Kosongkan referensi interval
+      }
+    }
 
-      function tryNext(idx) {
-        if (idx >= candidates.length) return;
-        const probe = new Image();
-        probe.onload = () => {
-          bgEl.style.setProperty("--bg-img", `url("${candidates[idx]}")`);
+    function playReminderBeep(secondsCount = PRE_ADZAN_BEEP_SECONDS, gapMs = 1000) { // Membunyikan beep hanya selama 10 detik awal
+      stopPreAdzanBeep10Sec(); // Pastikan tidak ada interval ganda yang menumpuk
+
+      let ticksPlayed = 0; // Penghitung jumlah detik beep yang sudah diputar
+      playSingleTickSound(); // Bunyi detik ke-1 (awal)
+      ticksPlayed = 1; // Catat sudah 1 detik terbunyi
+
+      preAdzanBeepInterval = setInterval(() => { // Jalankan tiap 1 detik
+        if (ticksPlayed >= secondsCount) { // Jika sudah mencapai 10 detik
+          stopPreAdzanBeep10Sec(); // Hentikan bunyi agar tidak berlanjut ke detik ke-11 dst.
+          return; // Keluar dari callback interval
+        }
+        playSingleTickSound(); // Bunyikan beep pada detik berikutnya
+        ticksPlayed++; // Tambah hitungan detik
+      }, gapMs); // Interval 1000 ms (1 detik)
+    }
+
+    function playWaitDoneBeep() { // Memutar audio penanda saat hitung mundur menjelang adzan selesai
+      const audioEl = document.getElementById("snd-wait-done"); // Ambil elemen audio beep4.mp3
+      if (!audioEl) { // Jika tidak ditemukan
+        playFallbackBeep(880, 1.5); // Pakai nada cadangan 880 Hz (1.5 detik)
+        return; // Keluar
+      }
+      try { // Coba putar audio selesai
+        audioEl.pause(); // Jeda sejenak jika sedang berjalan
+        audioEl.currentTime = 0; // Mulai dari awal
+        const promise = audioEl.play(); // Putar audio
+        if (promise && typeof promise.catch === "function") { // Jika mengembalikan Promise
+          promise.catch(() => playFallbackBeep(880, 1.5)); // Pakai fallback jika diblokir
+        }
+      } catch (err) { // Jika gagal memutar
+        playFallbackBeep(880, 1.5); // Pakai fallback
+      }
+    }
+
+    (function resolveBackgroundImage() { // Mencari file gambar latar yang tersedia di folder ./img/
+      const candidates = [ // Daftar kandidat nama file gambar latar
+        "./img/bg-masjid.jpg", // Kandidat JPG
+        "./img/bg-masjid.png", // Kandidat PNG
+        "./img/bg-masjid.jpeg", // Kandidat JPEG
+        "./img/mosque1.png" // Kandidat alternatif
+      ];
+      const bgEl = document.getElementById("tv-bg"); // Ambil elemen latar belakang
+      if (!bgEl) return; // Keluar jika tidak ada
+
+      function tryNext(idx) { // Menguji kandidat gambar satu per satu
+        if (idx >= candidates.length) return; // Berhenti jika semua kandidat sudah diuji
+        const probe = new Image(); // Objek gambar uji
+        probe.onload = () => { // Jika gambar berhasil dimuat
+          bgEl.style.setProperty("--bg-img", `url("${candidates[idx]}")`); // Pasang ke variabel CSS
         };
-        probe.onerror = () => tryNext(idx + 1);
-        probe.src = `${candidates[idx]}?v=${Date.now()}`;
+        probe.onerror = () => tryNext(idx + 1); // Lanjut ke kandidat berikutnya jika gagal
+        probe.src = `${candidates[idx]}?v=${Date.now()}`; // Muat dengan cache-buster
       }
 
-      tryNext(0);
+      tryNext(0); // Mulai dari indeks 0
     })();
 
-    function getHijriDate(date) {
-      let day = date.getDate();
-      let month = date.getMonth() + 1;
-      let year = date.getFullYear();
-      if (month < 3) {
-        year -= 1;
-        month += 12;
+    function getHijriDate(date) { // Menghitung tanggal Hijriah dengan penamaan bulan Jumadil Tsani
+      let day = date.getDate(); // Tanggal Masehi
+      let month = date.getMonth() + 1; // Bulan Masehi (1-12)
+      let year = date.getFullYear(); // Tahun Masehi
+      if (month < 3) { // Penyesuaian bulan Januari/Februari untuk rumus Julian Day
+        year -= 1; // Kurangi tahun
+        month += 12; // Tambah 12 ke bulan
       }
-      const a = Math.floor(year / 100);
-      const b = 2 - a + Math.floor(a / 4);
-      const jd =
+      const a = Math.floor(year / 100); // Faktor abad
+      const b = 2 - a + Math.floor(a / 4); // Koreksi kalender Gregorian
+      const jd = // Julian Day Number
         Math.floor(365.25 * (year + 4716)) +
         Math.floor(30.6001 * (month + 1)) +
         day +
         b -
         1524;
 
-      const ijd = jd + 1;
-      let z = ijd - 1948440;
-      const cyc = Math.floor(z / 10631);
-      z = z % 10631;
-      const yH = Math.floor(z / 354.366);
-      z = Math.floor(z - yH * 354.366);
-      const mH = Math.floor((z + 28.5001) / 29.5);
-      const dH = Math.floor(z - mH * 29.5 + 30.6);
+      const ijd = jd + 1; // Penyesuaian hari Hijriah
+      let z = ijd - 1948440; // Selisih dari titik acuan Hijriah
+      const cyc = Math.floor(z / 10631); // Siklus 30 tahun Hijriah
+      z = z % 10631; // Sisa hari dalam siklus
+      const yH = Math.floor(z / 354.366); // Perkiraan tahun dalam siklus
+      z = Math.floor(z - yH * 354.366); // Sisa hari tahun berjalan
+      const mH = Math.floor((z + 28.5001) / 29.5); // Perkiraan bulan Hijriah
+      const dH = Math.floor(z - mH * 29.5 + 30.6); // Perkiraan tanggal Hijriah
 
-      let finalYear = Math.floor(yH + cyc * 30 + 1);
-      let finalMonthIdx = mH - 1;
-      let finalDay = dH;
+      let finalYear = Math.floor(yH + cyc * 30 + 1); // Tahun Hijriah akhir
+      let finalMonthIdx = mH - 1; // Indeks array bulan (0-11)
+      let finalDay = dH; // Tanggal Hijriah akhir
 
-      if (finalDay > 30) {
-        finalDay = 1;
-        finalMonthIdx += 1;
-        if (finalMonthIdx > 11) {
-          finalMonthIdx = 0;
-          finalYear += 1;
+      if (finalDay > 30) { // Jika melebihi 30 hari, gulung ke bulan berikutnya
+        finalDay = 1; // Tanggal 1
+        finalMonthIdx += 1; // Bulan berikutnya
+        if (finalMonthIdx > 11) { // Jika lewat bulan ke-12, masuk tahun Hijriah baru
+          finalMonthIdx = 0; // Muharram
+          finalYear += 1; // Tambah tahun
         }
       }
 
-      if (finalMonthIdx < 0) finalMonthIdx = 0;
-      if (finalMonthIdx > 11) finalMonthIdx = 11;
+      if (finalMonthIdx < 0) finalMonthIdx = 0; // Batas bawah indeks bulan
+      if (finalMonthIdx > 11) finalMonthIdx = 11; // Batas atas indeks bulan
 
-      const bulan = [
-        "Muharram",
-        "Safar",
-        "Rabi'ul Awwal",
-        "Rabi'ul Akhir",
-        "Jumadil Awwal",
-        "Jumadil Akhir",
-        "Rajab",
-        "Sya'ban",
-        "Ramadhan",
-        "Syawal",
-        "Dzulqo'dah",
-        "Dzulhijjah"
+      const bulan = [ // Daftar nama bulan Hijriah
+        "Muharram", // Bulan 1
+        "Safar", // Bulan 2
+        "Rabi'ul Awwal", // Bulan 3
+        "Rabi'ul Akhir", // Bulan 4
+        "Jumadil Awwal", // Bulan 5
+        "Jumadil Tsani", // Bulan 6
+        "Rajab", // Bulan 7
+        "Sya'ban", // Bulan 8
+        "Ramadhan", // Bulan 9
+        "Syawal", // Bulan 10
+        "Dzulqo'dah", // Bulan 11
+        "Dzulhijjah" // Bulan 12
       ];
 
-      return `${finalDay} ${bulan[finalMonthIdx]} ${finalYear} H`;
+      return `${finalDay} ${bulan[finalMonthIdx]} ${finalYear} H`; // Format akhir tanggal Hijriah
     }
 
-    function updateDateTime() {
-      const now = new Date();
-      document.getElementById("digital-clock").textContent = now.toLocaleTimeString("en-GB");
-      document.getElementById("date-display").textContent = now.toLocaleDateString("id-ID", {
-        weekday: "long",
-        year: "numeric",
-        month: "long",
-        day: "numeric"
+    function updateDateTime() { // Memperbarui jam digital, tanggal Masehi, dan tanggal Hijriah
+      const now = new Date(); // Waktu lokal saat ini
+      document.getElementById("digital-clock").textContent = now.toLocaleTimeString("en-GB"); // Format jam HH:MM:SS
+      document.getElementById("date-display").textContent = now.toLocaleDateString("id-ID", { // Format tanggal Masehi Indonesia
+        weekday: "long", // Nama hari lengkap
+        year: "numeric", // Tahun 4 digit
+        month: "long", // Nama bulan lengkap
+        day: "numeric" // Tanggal angka
       });
-      document.getElementById("hijri-display").textContent = getHijriDate(now);
+      document.getElementById("hijri-display").textContent = getHijriDate(now); // Tampilkan tanggal Hijriah
     }
 
-    async function getPrayers() {
-      try {
-        const res = await fetch(
+    async function getPrayers() { // Mengambil jadwal waktu sholat dari API dan menerapkan koreksi menit
+      try { // Blok percobaan fetch API
+        const res = await fetch( // Panggil endpoint jadwal waktu sholat Bekasi & sekitarnya
           "https://api.aladhan.com/v1/timings?latitude=-6.2772&longitude=107.0452&method=99&fajr=20&isha=11"
         );
-        const json = await res.json();
-        const timings = json.data.timings;
-        const finalJadwal = {};
-        let html = "";
+        const json = await res.json(); // Parsing JSON respons
+        const timings = json.data.timings; // Objek waktu sholat mentah
+        const finalJadwal = {}; // Penampung jadwal akhir setelah koreksi
+        let html = ""; // Penampung markup 6 kartu waktu sholat
 
-        Object.keys(PRAYER_NAMES).forEach((key) => {
-          const [h, m] = timings[key].split(":").map(Number);
-          const d = new Date();
-          d.setHours(h, m + ADJUSTMENTS[key]);
-          const timeStr = d.toTimeString().slice(0, 5);
-          const label = PRAYER_NAMES[key];
-          finalJadwal[label] = timeStr;
+        Object.keys(PRAYER_NAMES).forEach((key) => { // Iterasi tiap waktu sholat
+          const [h, m] = timings[key].split(":").map(Number); // Pecah jam dan menit dari API
+          const d = new Date(); // Buat objek tanggal hari ini
+          d.setHours(h, m + ADJUSTMENTS[key]); // Terapkan koreksi menit sesuai ADJUSTMENTS
+          const timeStr = d.toTimeString().slice(0, 5); // Ambil format HH:MM
+          const label = PRAYER_NAMES[key]; // Nama sholat berbahasa Indonesia
+          finalJadwal[label] = timeStr; // Simpan ke jadwal akhir
 
           html += `
-            <div class="prayer-card" data-sholat="${label}">
-              <div class="prayer-name">${label}</div>
-              <div class="prayer-time">${timeStr}</div>
-              <div class="prayer-countdown" id="timer-${label}"></div>
-            </div>`;
+            <div class="prayer-card" data-sholat="${label}"> <!-- Kartu waktu sholat ${label} -->
+              <div class="prayer-name">${label}</div> <!-- Nama sholat -->
+              <div class="prayer-time">${timeStr}</div> <!-- Jam sholat -->
+              <div class="prayer-countdown" id="timer-${label}"></div> <!-- Hitung mundur menuju waktu sholat -->
+            </div>`; // Akhir kartu
         });
 
-        document.getElementById("prayer-cards").innerHTML = html;
-        localStorage.setItem("jadwalSholat", JSON.stringify(finalJadwal));
-        checkStatus();
-      } catch (err) {
-        console.error(err);
+        document.getElementById("prayer-cards").innerHTML = html; // Render 6 kartu ke layar
+        localStorage.setItem("jadwalSholat", JSON.stringify(finalJadwal)); // Simpan jadwal ke localStorage
+        checkStatus(); // Segera cek status waktu saat ini
+      } catch (err) { // Jika gagal mengambil data API
+        console.error(err); // Catat error di console
       }
     }
 
-    function updateAdzanWaitOverlay(show, sholatName = "", diffSecs = 0) {
-      const overlayEl = document.getElementById("adzan-wait-overlay");
-      const sholatEl = document.getElementById("adzan-wait-sholat");
-      const timerEl = document.getElementById("adzan-wait-timer");
-      if (!overlayEl || !sholatEl || !timerEl) return;
+    function updateAdzanWaitOverlay(show, sholatName = "", diffSecs = 0) { // Menampilkan atau menyembunyikan overlay hitung mundur menjelang adzan
+      const overlayEl = document.getElementById("adzan-wait-overlay"); // Ambil elemen overlay
+      const sholatEl = document.getElementById("adzan-wait-sholat"); // Ambil elemen nama sholat di overlay
+      const timerEl = document.getElementById("adzan-wait-timer"); // Ambil elemen timer di overlay
+      if (!overlayEl || !sholatEl || !timerEl) return; // Keluar jika elemen tidak ada
 
-      isAdzanWaitActive = show;
-      if (!show) {
-        overlayEl.classList.remove("is-visible");
-        timerEl.classList.remove("warning");
-        return;
+      isAdzanWaitActive = show; // Perbarui status aktif overlay
+      if (!show) { // Jika overlay harus disembunyikan
+        overlayEl.classList.remove("is-visible"); // Sembunyikan overlay
+        timerEl.classList.remove("warning"); // Hapus gaya peringatan
+        stopPreAdzanBeep10Sec(); // Hentikan beep 10 detik jika overlay ditutup lebih awal
+        return; // Keluar
       }
 
-      const safeSecs = Math.max(0, diffSecs);
-      const mins = Math.floor(safeSecs / 60);
-      const secs = safeSecs % 60;
-      sholatEl.textContent = sholatName.toUpperCase();
-      timerEl.textContent = `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
-      timerEl.classList.toggle("warning", safeSecs <= 10 && safeSecs > 0);
-      overlayEl.classList.add("is-visible");
+      const safeSecs = Math.max(0, diffSecs); // Pastikan detik tidak negatif
+      const mins = Math.floor(safeSecs / 60); // Hitung menit tersisa
+      const secs = safeSecs % 60; // Hitung sisa detik
+      sholatEl.textContent = sholatName.toUpperCase(); // Tampilkan nama sholat huruf kapital
+      timerEl.textContent = `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`; // Tampilkan timer MM:SS
+      timerEl.classList.toggle("warning", safeSecs <= 10 && safeSecs > 0); // Aktifkan peringatan pada 10 detik terakhir
+      overlayEl.classList.add("is-visible"); // Tampilkan overlay
     }
 
-    function checkStatus() {
-      const jadwal = JSON.parse(localStorage.getItem("jadwalSholat"));
-      if (!jadwal) return;
+    function checkStatus() { // Mengecek waktu sholat aktif, waktu berikutnya, dan pengingat sebelum adzan
+      const jadwal = JSON.parse(localStorage.getItem("jadwalSholat")); // Ambil jadwal tersimpan
+      if (!jadwal) return; // Keluar jika belum ada jadwal
 
-      const now = new Date();
-      const nowStr = now.toTimeString().slice(0, 5);
-      const nowMins = now.getHours() * 60 + now.getMinutes();
-      const nowSecs = now.getHours() * 3600 + now.getMinutes() * 60 + now.getSeconds();
-      const todayKey = `${now.getFullYear()}-${now.getMonth() + 1}-${now.getDate()}`;
+      const now = new Date(); // Waktu saat ini
+      const nowStr = now.toTimeString().slice(0, 5); // Waktu HH:MM saat ini
+      const nowMins = now.getHours() * 60 + now.getMinutes(); // Total menit sejak 00:00
+      const nowSecs = now.getHours() * 3600 + now.getMinutes() * 60 + now.getSeconds(); // Total detik sejak 00:00
+      const todayKey = `${now.getFullYear()}-${now.getMonth() + 1}-${now.getDate()}`; // Kunci unik tanggal hari ini
 
-      let next = "Subuh";
+      let next = "Subuh"; // Default waktu sholat berikutnya
 
-      for (const [name, time] of Object.entries(jadwal)) {
-        const [h, m] = time.split(":").map(Number);
-        if (nowStr === time && name !== "Syuruq") {
-          window.location.href = `./iqomah.html?sholat=${encodeURIComponent(name)}&v=${Date.now()}`;
-          return;
+      for (const [name, time] of Object.entries(jadwal)) { // Cek tiap waktu sholat
+        const [h, m] = time.split(":").map(Number); // Pecah jam dan menit
+        if (nowStr === time && name !== "Syuruq") { // Jika sudah masuk waktu sholat (selain Syuruq)
+          window.location.href = `./iqomah.html?sholat=${encodeURIComponent(name)}&v=${Date.now()}`; // Pindah ke iqomah.html dengan parameter sholat
+          return; // Hentikan eksekusi lanjutan
         }
-        if (h * 60 + m > nowMins) {
-          next = name;
-          break;
+        if (h * 60 + m > nowMins) { // Temukan waktu sholat pertama yang lebih besar dari waktu sekarang
+          next = name; // Tetapkan sebagai sholat berikutnya
+          break; // Keluar dari loop
         }
       }
 
-      const nextTimeStr = jadwal[next];
-      if (nextTimeStr && next !== "Syuruq") {
-        const [nh, nm] = nextTimeStr.split(":").map(Number);
-        let nextTargetSecs = nh * 3600 + nm * 60;
-        if (nextTargetSecs < nowSecs) {
-          nextTargetSecs += 24 * 3600;
+      const nextTimeStr = jadwal[next]; // Ambil jam sholat berikutnya
+      if (nextTimeStr && next !== "Syuruq") { // Jika waktu berikutnya valid dan bukan Syuruq
+        const [nh, nm] = nextTimeStr.split(":").map(Number); // Pecah jam dan menit target
+        let nextTargetSecs = nh * 3600 + nm * 60; // Target waktu dalam detik sejak 00:00
+        if (nextTargetSecs < nowSecs) { // Jika target berada pada hari berikutnya (misalnya Subuh besok malam)
+          nextTargetSecs += 24 * 3600; // Tambah 24 jam (86400 detik)
         }
-        const diffSecsToNext = nextTargetSecs - nowSecs;
-        const leadMins = REMINDER_LEAD_MINUTES[next] ?? 5;
-        const leadSecs = leadMins * 60;
+        const diffSecsToNext = nextTargetSecs - nowSecs; // Selisih detik menuju waktu adzan berikutnya
+        const leadMins = REMINDER_LEAD_MINUTES[next] ?? 5; // Ambil batas menit pengingat (2 menit Subuh, 5 menit lainnya)
+        const leadSecs = leadMins * 60; // Konversi batas menit ke detik
 
-        if (diffSecsToNext > 0 && diffSecsToNext <= leadSecs) {
-          updateAdzanWaitOverlay(true, next, diffSecsToNext);
-          const reminderKey = `${todayKey}-${next}-${leadMins}`;
-          if (lastReminderKey !== reminderKey) {
-            lastReminderKey = reminderKey;
-            playReminderBeep(10, 1000);
+        if (diffSecsToNext > 0 && diffSecsToNext <= leadSecs) { // Jika berada dalam rentang waktu sebelum adzan
+          updateAdzanWaitOverlay(true, next, diffSecsToNext); // Tampilkan overlay hitung mundur menuju adzan
+          const reminderKey = `${todayKey}-${next}-${leadMins}`; // Kunci unik sesi pengingat sebelum adzan
+          if (lastReminderKey !== reminderKey) { // Jika sesi ini belum pernah membunyikan beep
+            lastReminderKey = reminderKey; // Tandai sesi sudah dimulai
+            playReminderBeep(PRE_ADZAN_BEEP_SECONDS, 1000); // Bunyikan beep 10 detik awal saja
           }
-          if (diffSecsToNext === 1) {
-            const doneKey = `${todayKey}-${next}-done`;
-            if (lastWaitDoneKey !== doneKey) {
-              lastWaitDoneKey = doneKey;
-              playWaitDoneBeep();
+          if (diffSecsToNext === 1) { // Pada detik terakhir sebelum masuk waktu adzan
+            const doneKey = `${todayKey}-${next}-done`; // Kunci unik penanda selesai
+            if (lastWaitDoneKey !== doneKey) { // Jika belum diputar
+              lastWaitDoneKey = doneKey; // Tandai sudah diputar
+              playWaitDoneBeep(); // Putar bunyi penanda selesai hitung mundur adzan
             }
           }
-        } else {
-          updateAdzanWaitOverlay(false);
+        } else { // Jika di luar rentang waktu sebelum adzan
+          updateAdzanWaitOverlay(false); // Sembunyikan overlay
         }
-      } else {
-        updateAdzanWaitOverlay(false);
+      } else { // Jika waktu berikutnya adalah Syuruq atau tidak ada
+        updateAdzanWaitOverlay(false); // Sembunyikan overlay
       }
 
-      Object.entries(jadwal).forEach(([name, time]) => {
-        const timerEl = document.getElementById(`timer-${name}`);
-        if (!timerEl) return;
+      Object.entries(jadwal).forEach(([name, time]) => { // Perbarui hitung mundur pada kartu jadwal sholat
+        const timerEl = document.getElementById(`timer-${name}`); // Ambil elemen hitung mundur kartu
+        if (!timerEl) return; // Lewati jika tidak ada
 
-        if (name === next) {
-          const [h, m] = time.split(":").map(Number);
-          let targetSecs = h * 3600 + m * 60;
-          if (targetSecs < nowSecs) {
-            targetSecs += 24 * 3600;
+        if (name === next) { // Jika ini adalah kartu sholat berikutnya
+          const [h, m] = time.split(":").map(Number); // Pecah jam dan menit
+          let targetSecs = h * 3600 + m * 60; // Target waktu dalam detik
+          if (targetSecs < nowSecs) { // Jika melewati tengah malam
+            targetSecs += 24 * 3600; // Tambah 24 jam
           }
 
-          const diffSecs = targetSecs - nowSecs;
-          const diffH = Math.floor(diffSecs / 3600);
-          const diffM = Math.floor((diffSecs % 3600) / 60);
-          const diffS = diffSecs % 60;
+          const diffSecs = targetSecs - nowSecs; // Selisih detik tersisa
+          const diffH = Math.floor(diffSecs / 3600); // Sisa jam
+          const diffM = Math.floor((diffSecs % 3600) / 60); // Sisa menit
+          const diffS = diffSecs % 60; // Sisa detik
 
-          timerEl.textContent =
+          timerEl.textContent = // Tampilkan selisih waktu minus (-HH:MM:SS atau -MM:SS)
             diffH > 0
               ? `-${String(diffH).padStart(2, "0")}:${String(diffM).padStart(2, "0")}:${String(diffS).padStart(2, "0")}`
               : `-${String(diffM).padStart(2, "0")}:${String(diffS).padStart(2, "0")}`;
-          timerEl.classList.add("is-active");
-        } else {
-          timerEl.textContent = "";
-          timerEl.classList.remove("is-active");
+          timerEl.classList.add("is-active"); // Aktifkan gaya badge hitung mundur
+        } else { // Untuk kartu sholat yang bukan berikutnya
+          timerEl.textContent = ""; // Kosongkan teks hitung mundur
+          timerEl.classList.remove("is-active"); // Nonaktifkan gaya badge
         }
       });
 
-      document
-        .querySelectorAll(".prayer-card")
-        .forEach((c) => c.classList.toggle("is-next", c.dataset.sholat === next));
+      document // Sorot kartu waktu sholat berikutnya
+        .querySelectorAll(".prayer-card") // Ambil semua kartu waktu sholat
+        .forEach((c) => c.classList.toggle("is-next", c.dataset.sholat === next)); // Tandai kartu yang cocok dengan `next`
     }
 
-    const listHadist = [
-      "Sebaik-baik manusia adalah yang paling bermanfaat bagi manusia lainnya. (HR. Ahmad)",
-      "Senyummu di depan saudaramu adalah sedekah bagimu. (HR. Tirmidzi)",
-      "Luruskan dan rapatkan shaf sebelum memulai sholat.",
-      "Sholat tepat waktu adalah amalan yang paling dicintai Allah."
+    const listHadist = [ // Daftar mutiara hadist yang ditampilkan bergantian di footer
+      "Sebaik-baik manusia adalah yang paling bermanfaat bagi manusia lainnya. (HR. Ahmad)", // Hadist 1
+      "Senyummu di depan saudaramu adalah sedekah bagimu. (HR. Tirmidzi)", // Hadist 2
+      "Luruskan dan rapatkan shaf sebelum memulai sholat.", // Hadist 3
+      "Sholat tepat waktu adalah amalan yang paling dicintai Allah." // Hadist 4
     ];
-    let hIdx = 0;
+    let hIdx = 0; // Indeks hadist aktif berikutnya
 
-    function rotateHadist() {
-      const el = document.getElementById("hadith-text");
-      if (!el) return;
-      el.style.opacity = 0;
-      setTimeout(() => {
-        el.textContent = listHadist[hIdx];
-        el.style.opacity = 1;
-        hIdx = (hIdx + 1) % listHadist.length;
-      }, 350);
+    function rotateHadist() { // Mengganti teks hadist secara halus tiap interval
+      const el = document.getElementById("hadith-text"); // Ambil elemen teks hadist
+      if (!el) return; // Keluar jika tidak ada
+      el.style.opacity = 0; // Pudarkan teks sejenak
+      setTimeout(() => { // Ganti isi teks setelah transisi memudar
+        el.textContent = listHadist[hIdx]; // Pasang teks hadist baru
+        el.style.opacity = 1; // Munculkan kembali teks
+        hIdx = (hIdx + 1) % listHadist.length; // Majukan indeks melingkar
+      }, 350); // Jeda fade 350 ms
     }
 
-    requestScreenWakeLock();
-    setInterval(() => {
-      if (document.visibilityState === "visible") {
-        requestScreenWakeLock();
+    requestScreenWakeLock(); // Minta wake lock saat halaman pertama kali dibuka
+    setInterval(() => { // Periksa kembali wake lock secara berkala
+      if (document.visibilityState === "visible") { // Jika halaman terlihat
+        requestScreenWakeLock(); // Pastikan layar tetap terjaga menyala
       }
-    }, 25000);
+    }, 25000); // Tiap 25 detik
 
-    setInterval(updateDateTime, 1000);
-    setInterval(checkStatus, 1000);
-    setInterval(rotateHadist, 15000);
-    getPrayers();
-    updateDateTime();
-    rotateHadist();
+    setInterval(updateDateTime, 1000); // Perbarui jam & tanggal tiap 1 detik
+    setInterval(checkStatus, 1000); // Periksa status waktu sholat & hitung mundur tiap 1 detik
+    setInterval(rotateHadist, 15000); // Ganti hadist tiap 15 detik
+    getPrayers(); // Ambil jadwal waktu sholat saat halaman dimuat
+    updateDateTime(); // Tampilkan jam & tanggal segera saat dimuat
+    rotateHadist(); // Tampilkan hadist pertama segera saat dimuat
 
-    // ============================================================================
-    // >>> [ROTASI JAM MASJID - KEMBALI KE tv.html] <<<
-    // ============================================================================
+    // ============================================================================ // Pembatas bagian rotasi halaman
+    // >>> [ROTASI JAM MASJID - KEMBALI KE tv.html] <<< // Penanda logika rotasi ke tv.html
+    // ============================================================================ // Pembatas bagian rotasi halaman
     const JAM_MASJID_DURATION_MS = 35000; // Durasi tampil 35 detik agar seluruh informasi sempat terbaca
-    setTimeout(() => {
+    setTimeout(() => { // Jadwalkan perpindahan ke tv.html
       if (isAdzanWaitActive) return; // Tahan rotasi ke tv.html selama hitung mundur menjelang adzan berlangsung
-      window.location.href = `./tv.html?v=${Date.now()}`;
-    }, JAM_MASJID_DURATION_MS);
-  </script>
-</body>
-</html>
+      window.location.href = `./tv.html?v=${Date.now()}`; // Pindah ke tv.html dengan cache-buster
+    }, JAM_MASJID_DURATION_MS); // Waktu tunggu sebelum rotasi
+  </script> <!-- Akhir skrip JavaScript -->
+</body> <!-- Akhir isi halaman -->
+</html> <!-- Akhir dokumen HTML -->

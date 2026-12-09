@@ -1,139 +1,93 @@
 <!DOCTYPE html> <!-- Mendeklarasikan tipe dokumen HTML5 -->
 <html lang="id"> <!-- Menetapkan bahasa halaman ke Bahasa Indonesia -->
   <head> <!-- Membuka bagian kepala dokumen HTML -->
-    <meta charset="UTF-8" />
-    <!-- Mengatur encoding karakter UTF-8 agar huruf dan simbol tampil benar -->
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <!-- Mengatur viewport responsif untuk layar TV maupun perangkat lain -->
-    <title>Saldo Kas Masjid Al-Iman - TV</title>
-    <!-- Menentukan judul tab/halaman browser -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Memuat Tailwind CSS via CDN untuk styling utilitas -->
-    <link rel="stylesheet"
-      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
-    <!-- Memuat ikon Font Awesome via CDN -->
-    <style>
-      :root {
-        color-scheme: light dark;
-        forced-color-adjust: none;
+    <meta charset="UTF-8" /> <!-- Mengatur encoding karakter UTF-8 agar huruf dan simbol tampil benar -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /> <!-- Mengatur viewport responsif untuk layar TV maupun perangkat lain -->
+    <title>Saldo Kas Masjid Al-Iman - TV</title> <!-- Menentukan judul tab/halaman browser -->
+    <script src="https://cdn.tailwindcss.com"></script> <!-- Memuat Tailwind CSS via CDN untuk styling utilitas -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" /> <!-- Memuat ikon Font Awesome via CDN -->
+    <style> /* Membuka blok gaya CSS internal */
+      :root { /* Variabel root dokumen */
+        color-scheme: light dark; /* Mendukung skema warna terang/gelap */
+        forced-color-adjust: none; /* Mencegah paksaan warna sistem */
       }
 
-      html,
-      body {
-        color-scheme: light dark;
-        forced-color-adjust: none;
+      html, body { /* Gaya dasar html dan body */
+        color-scheme: light dark; /* Menyamakan skema warna pada html dan body */
+        forced-color-adjust: none; /* Menjaga konsistensi warna */
       }
 
-      #saldo-grid > div {
-        background-color: #ffffff !important;
-        color: #0f172a !important;
-        backdrop-filter: none !important;
-        -webkit-backdrop-filter: none !important;
-        forced-color-adjust: none;
+      #saldo-grid > div { /* Memastikan kartu di dalam grid saldo tetap berwarna putih terang */
+        background-color: #ffffff !important; /* Latar kartu putih bersih */
+        color: #0f172a !important; /* Warna teks gelap agar mudah dibaca */
+        backdrop-filter: none !important; /* Menonaktifkan backdrop-filter pada kartu */
+        -webkit-backdrop-filter: none !important; /* Menonaktifkan prefix webkit backdrop-filter */
+        forced-color-adjust: none; /* Menjaga warna kartu tidak berubah */
       }
-    </style>
+    </style> <!-- Menutup blok gaya CSS internal -->
   </head> <!-- Menutup bagian kepala dokumen HTML -->
-  <body
-    class="min-h-screen bg-slate-100 text-slate-900 antialiased overflow-x-hidden">
-    <!-- Membuka body dengan tinggi minimal penuh layar, latar abu muda, dan mencegah scroll horizontal -->
+  <body class="min-h-screen bg-slate-100 text-slate-900 antialiased overflow-x-hidden"> <!-- Membuka body dengan tinggi minimal penuh layar, latar abu muda, dan mencegah scroll horizontal -->
 
-    <!-- LAYER BACKGROUND DEKORATIF FULL SCREEN -->
-    <!-- Komentar penanda lapisan latar belakang dekoratif -->
-    <div class="fixed inset-0 z-0 bg-slate-100 pointer-events-none select-none">
-      <!-- Kontainer latar belakang tetap penuh layar tanpa menghalangi klik atau seleksi teks -->
-      <div
-        class="w-full h-full opacity-60 mix-blend-multiply"
-        style="background-image: url('./img/masjid-bg.png'); background-position: center; background-repeat: repeat; background-size: cover;"></div>
-      <!-- Elemen pola latar belakang masjid dari folder img dengan transparansi dan mode blend multiply -->
+    <!-- LAYER BACKGROUND DEKORATIF FULL SCREEN --> <!-- Komentar penanda lapisan latar belakang dekoratif -->
+    <div class="fixed inset-0 z-0 bg-slate-100 pointer-events-none select-none"> <!-- Kontainer latar belakang tetap penuh layar tanpa menghalangi klik atau seleksi teks -->
+      <div class="w-full h-full opacity-60 mix-blend-multiply" style="background-image: url('./img/masjid-bg.png'); background-position: center; background-repeat: repeat; background-size: cover;"></div> <!-- Elemen pola latar belakang masjid dari folder img dengan transparansi dan mode blend multiply -->
     </div> <!-- Menutup lapisan latar belakang dekoratif -->
 
-    <div
-      class="relative z-10 max-w-7xl mx-auto min-h-screen flex flex-col justify-between py-7 px-5 sm:px-8 space-y-6">
-      <!-- Kontainer utama di atas background dengan tata letak vertikal terdistribusi -->
+    <div class="relative z-10 max-w-7xl mx-auto min-h-screen flex flex-col justify-between py-7 px-5 sm:px-8 space-y-6"> <!-- Kontainer utama di atas background dengan tata letak vertikal terdistribusi -->
 
-      <!-- HEADER MASJID & TANGGAL (TANPA MENU) -->
-      <!-- Komentar penanda bagian header tanpa menu navigasi -->
-      <div
-        class="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-5">
-        <!-- Baris header berisi identitas masjid di kiri dan tanggal di kanan -->
-        <div class="text-center lg:text-left w-full lg:w-auto">
-          <!-- Blok informasi nama dan alamat masjid -->
-          <span
-            class="inline-flex items-center gap-2 bg-white/90 text-emerald-700 border border-emerald-200/70 px-3.5 py-1 rounded-full text-[11px] font-black uppercase tracking-widest shadow-sm mb-2.5">
-            <!-- Badge label sistem informasi kas DKM -->
-            <i class="fas fa-mosque text-emerald-600"></i> Sistem Informasi Kas
-            DKM <!-- Ikon masjid dan teks badge -->
+      <!-- HEADER MASJID & TANGGAL (TANPA MENU) --> <!-- Komentar penanda bagian header tanpa menu navigasi -->
+      <div class="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-5"> <!-- Baris header berisi identitas masjid di kiri dan tanggal di kanan -->
+        <div class="text-center lg:text-left w-full lg:w-auto"> <!-- Blok informasi nama dan alamat masjid -->
+          <span class="inline-flex items-center gap-2 bg-white/90 text-emerald-700 border border-emerald-200/70 px-3.5 py-1 rounded-full text-[11px] font-black uppercase tracking-widest shadow-sm mb-2.5"> <!-- Badge label sistem informasi kas DKM -->
+            <i class="fas fa-mosque text-emerald-600"></i> Sistem Informasi Kas DKM <!-- Ikon masjid dan teks badge -->
           </span> <!-- Menutup badge label -->
-          <h1
-            class="text-3xl sm:text-5xl font-black text-slate-900 tracking-tighter leading-none">
-            <!-- Judul salam utama berukuran besar -->
+          <h1 class="text-3xl sm:text-5xl font-black text-slate-900 tracking-tighter leading-none"> <!-- Judul salam utama berukuran besar -->
             Assalamu'alaikum <!-- Teks salam pembuka -->
           </h1> <!-- Menutup judul utama -->
-          <p
-            class="text-emerald-700 font-extrabold uppercase tracking-[0.18em] text-xs sm:text-sm mt-2">
-            <!-- Paragraf nama lengkap masjid -->
-            <i class="fas fa-building text-emerald-600"></i> Manajemen Keuangan
-            Masjid Al-Iman Perumahan Permata Wisata
-            <!-- Ikon gedung dan nama masjid -->
+          <p class="text-emerald-700 font-extrabold uppercase tracking-[0.18em] text-xs sm:text-sm mt-2"> <!-- Paragraf nama lengkap masjid -->
+            <i class="fas fa-building text-emerald-600"></i> Manajemen Keuangan Masjid Al-Iman Perumahan Permata Wisata <!-- Ikon gedung dan nama masjid -->
           </p> <!-- Menutup paragraf nama masjid -->
-          <p class="text-slate-600 font-semibold text-xs mt-1">
-            <!-- Paragraf alamat lokasi masjid -->
-            <i class="fas fa-map-marker-alt text-emerald-600"></i> Cimuning,
-            Mustika Jaya, Kota Bekasi, Jawa Barat 17157
-            <!-- Ikon lokasi dan alamat lengkap -->
+          <p class="text-slate-600 font-semibold text-xs mt-1"> <!-- Paragraf alamat lokasi masjid -->
+            <i class="fas fa-map-marker-alt text-emerald-600"></i> Cimuning, Mustika Jaya, Kota Bekasi, Jawa Barat 17157 <!-- Ikon lokasi dan alamat lengkap -->
           </p> <!-- Menutup paragraf alamat -->
         </div> <!-- Menutup blok informasi masjid -->
 
-        <div
-          class="bg-white/95 backdrop-blur-sm px-5 py-4 rounded-3xl border border-slate-200/70 shadow-lg flex items-center gap-4 w-full lg:w-auto min-w-[300px]">
-          <!-- Kartu tampilan hari, tanggal Masehi, dan tanggal Hijriah -->
-          <div
-            class="w-12 h-12 bg-emerald-50 text-emerald-600 rounded-2xl flex items-center justify-center text-lg border border-emerald-100 shrink-0">
-            <!-- Kotak ikon kalender -->
+        <div class="bg-white/95 backdrop-blur-sm px-5 py-4 rounded-3xl border border-slate-200/70 shadow-lg flex items-center gap-4 w-full lg:w-auto min-w-[300px]"> <!-- Kartu tampilan hari, tanggal Masehi, dan tanggal Hijriah -->
+          <div class="w-12 h-12 bg-emerald-50 text-emerald-600 rounded-2xl flex items-center justify-center text-lg border border-emerald-100 shrink-0"> <!-- Kotak ikon kalender -->
             <i class="fas fa-calendar-day"></i> <!-- Ikon kalender harian -->
           </div> <!-- Menutup kotak ikon kalender -->
           <div> <!-- Blok teks tanggal -->
-            <p id="tv-hari"
-              class="text-[11px] font-black text-slate-400 uppercase tracking-widest">-</p>
-            <!-- Placeholder nama hari yang diisi oleh JavaScript -->
-            <p id="tv-masehi"
-              class="text-lg font-black text-slate-800 tracking-tight leading-snug">-</p>
-            <!-- Placeholder tanggal Masehi yang diisi oleh JavaScript -->
-            <p id="tv-hijriah"
-              class="text-xs font-bold text-emerald-700 italic mt-0.5">-</p>
-            <!-- Placeholder tanggal Hijriah yang diisi oleh JavaScript -->
+            <p id="tv-hari" class="text-[11px] font-black text-slate-400 uppercase tracking-widest">-</p> <!-- Placeholder nama hari yang diisi oleh JavaScript -->
+            <p id="tv-masehi" class="text-lg font-black text-slate-800 tracking-tight leading-snug">-</p> <!-- Placeholder tanggal Masehi yang diisi oleh JavaScript -->
+            <p id="tv-hijriah" class="text-xs font-bold text-emerald-700 italic mt-0.5">-</p> <!-- Placeholder tanggal Hijriah yang diisi oleh JavaScript -->
           </div> <!-- Menutup blok teks tanggal -->
         </div> <!-- Menutup kartu tanggal -->
       </div> <!-- Menutup baris header -->
 
-      <!-- HANYA 3 CARD SALDO KAS -->
-      <!-- Komentar penanda wadah 3 kartu saldo kas -->
-      <div id="saldo-grid"
-        class="grid grid-cols-1 md:grid-cols-3 gap-6 my-auto py-4"></div>
-      <!-- Grid 3 kolom tempat JavaScript merender kartu Kas Umum, Dana Pembangunan, dan Dana Sosial -->
+      <!-- HANYA 3 CARD SALDO KAS --> <!-- Komentar penanda wadah 3 kartu saldo kas -->
+      <div id="saldo-grid" class="grid grid-cols-1 md:grid-cols-3 gap-6 my-auto py-4"></div> <!-- Grid 3 kolom tempat JavaScript merender kartu Kas Umum, Dana Pembangunan, dan Dana Sosial -->
 
       <!-- FOOTER RINGKAS --> <!-- Komentar penanda bagian footer -->
-      <div
-        class="text-center text-[11px] font-bold text-slate-500 uppercase tracking-widest">
-        <!-- Baris catatan kaki ringkas -->
-        Transparansi Saldo Kas Masjid Al-Iman • Kembali ke Jadwal Otomatis Tiap
-        15 Detik <!-- Teks keterangan transparansi dan durasi tampilan saldo -->
+      <div class="text-center text-[11px] font-bold text-slate-500 uppercase tracking-widest"> <!-- Baris catatan kaki ringkas -->
+        Transparansi Saldo Kas Masjid Al-Iman • Kembali ke Jadwal Otomatis Tiap 15 Detik <!-- Teks keterangan transparansi dan durasi tampilan saldo -->
       </div> <!-- Menutup baris catatan kaki -->
     </div> <!-- Menutup kontainer utama -->
 
     <script> // Membuka blok skrip JavaScript internal
     const NEXT_PAGE_AFTER_SALDO_URL = "./jam-masjid.html"; // Lanjut ke jam-masjid.html setelah saldo tampil 15 detik
     const SALDO_DISPLAY_DURATION_MS = 15000; // Durasi tampilan saldo dalam milidetik (15 detik)
+    const HIJRI_DAY_OFFSET = -1; // Koreksi selisih 1 hari agar tanggal Hijriah selaras dengan patokan aplikasi (29 Jumadil Tsani)
 
     function formatRupiah(num) { // Fungsi untuk memformat angka numerik menjadi format Rupiah Indonesia
       const n = Number(num) || 0; // Mengonversi input menjadi angka dan fallback ke 0 jika tidak valid
       return `${n < 0 ? "-" : ""}Rp ${Math.abs(n).toLocaleString("id-ID")}`; // Mengembalikan string berawalan - (jika negatif), "Rp ", dan pemisah ribuan titik
     } // Menutup fungsi formatRupiah
 
-    function getHijriahDate(dateObj = new Date()) { // Fungsi konversi tanggal Masehi ke kalender Hijriah
-      const y = dateObj.getFullYear(); // Mengambil tahun Masehi 4 digit
-      const m = dateObj.getMonth() + 1; // Mengambil bulan Masehi (1 sampai 12)
-      const d = dateObj.getDate(); // Mengambil tanggal Masehi (1 sampai 31)
+    function getHijriahDate(dateObj = new Date(), dayOffset = HIJRI_DAY_OFFSET) { // Fungsi konversi tanggal Masehi ke kalender Hijriah dengan offset hari
+      const adjustedDate = new Date(dateObj.getFullYear(), dateObj.getMonth(), dateObj.getDate() + dayOffset); // Menggeser tanggal Masehi sesuai HIJRI_DAY_OFFSET
+      const y = adjustedDate.getFullYear(); // Mengambil tahun Masehi 4 digit
+      const m = adjustedDate.getMonth() + 1; // Mengambil bulan Masehi (1 sampai 12)
+      const d = adjustedDate.getDate(); // Mengambil tanggal Masehi (1 sampai 31)
 
       let jd; // Variabel penampung Julian Day Number
       if (y > 1582 || (y === 1582 && m > 10) || (y === 1582 && m === 10 && d > 14)) { // Cek apakah tanggal menggunakan kalender Gregorian
@@ -175,7 +129,7 @@
         "Rabi'ul Awal", // Bulan ke-3
         "Rabi'ul Akhir", // Bulan ke-4
         "Jumadil Ula", // Bulan ke-5
-        "Jumadil Akhirah", // Bulan ke-6
+        "Jumadil Tsani", // Bulan ke-6 (diseragamkan dengan penamaan di aplikasi)
         "Rajab", // Bulan ke-7
         "Sya'ban", // Bulan ke-8
         "Ramadhan", // Bulan ke-9
