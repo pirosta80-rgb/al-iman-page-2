@@ -30,7 +30,7 @@
 
     <!-- LAYER BACKGROUND DEKORATIF FULL SCREEN --> <!-- Komentar penanda lapisan latar belakang dekoratif -->
     <div class="fixed inset-0 z-0 bg-slate-100 pointer-events-none select-none"> <!-- Kontainer latar belakang tetap penuh layar tanpa menghalangi klik atau seleksi teks -->
-      <div class="w-full h-full opacity-60 mix-blend-multiply" style="background-image: url('./img/masjid-bg.png'); background-position: center; background-repeat: repeat; background-size: cover;"></div> <!-- Elemen pola latar belakang masjid dari folder img dengan transparansi dan mode blend multiply -->
+      <div class="w-full h-full opacity-60" style="background-image: url('./img/masjid-bg.png'); background-position: center; background-repeat: repeat; background-size: cover;"></div> <!-- Elemen pola latar belakang masjid dari folder img -->
     </div> <!-- Menutup lapisan latar belakang dekoratif -->
 
     <div class="relative z-10 max-w-7xl mx-auto min-h-screen flex flex-col justify-between py-7 px-5 sm:px-8 space-y-6"> <!-- Kontainer utama di atas background dengan tata letak vertikal terdistribusi -->
@@ -38,7 +38,7 @@
       <!-- HEADER MASJID & TANGGAL (TANPA MENU) --> <!-- Komentar penanda bagian header tanpa menu navigasi -->
       <div class="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-5"> <!-- Baris header berisi identitas masjid di kiri dan tanggal di kanan -->
         <div class="text-center lg:text-left w-full lg:w-auto"> <!-- Blok informasi nama dan alamat masjid -->
-          <span class="inline-flex items-center gap-2 bg-white/90 text-emerald-700 border border-emerald-200/70 px-3.5 py-1 rounded-full text-[11px] font-black uppercase tracking-widest shadow-sm mb-2.5"> <!-- Badge label sistem informasi kas DKM -->
+          <span class="inline-flex items-center gap-2 bg-white/95 text-emerald-700 border border-emerald-200/70 px-3.5 py-1 rounded-full text-[11px] font-black uppercase tracking-widest shadow-sm mb-2.5"> <!-- Badge label sistem informasi kas DKM -->
             <i class="fas fa-mosque text-emerald-600"></i> Sistem Informasi Kas DKM <!-- Ikon masjid dan teks badge -->
           </span> <!-- Menutup badge label -->
           <h1 class="text-3xl sm:text-5xl font-black text-slate-900 tracking-tighter leading-none"> <!-- Judul salam utama berukuran besar -->
@@ -52,7 +52,7 @@
           </p> <!-- Menutup paragraf alamat -->
         </div> <!-- Menutup blok informasi masjid -->
 
-        <div class="bg-white/95 backdrop-blur-sm px-5 py-4 rounded-3xl border border-slate-200/70 shadow-lg flex items-center gap-4 w-full lg:w-auto min-w-[300px]"> <!-- Kartu tampilan hari, tanggal Masehi, dan tanggal Hijriah -->
+        <div class="bg-white/95 px-5 py-4 rounded-3xl border border-slate-200/70 shadow-lg flex items-center gap-4 w-full lg:w-auto min-w-[300px]"> <!-- Kartu tampilan hari, tanggal Masehi, dan tanggal Hijriah -->
           <div class="w-12 h-12 bg-emerald-50 text-emerald-600 rounded-2xl flex items-center justify-center text-lg border border-emerald-100 shrink-0"> <!-- Kotak ikon kalender -->
             <i class="fas fa-calendar-day"></i> <!-- Ikon kalender harian -->
           </div> <!-- Menutup kotak ikon kalender -->
@@ -74,149 +74,146 @@
     </div> <!-- Menutup kontainer utama -->
 
     <script> // Membuka blok skrip JavaScript internal
-    const NEXT_PAGE_AFTER_SALDO_URL = "./jam-masjid.html"; // Lanjut ke jam-masjid.html setelah saldo tampil 15 detik
-    const SALDO_DISPLAY_DURATION_MS = 15000; // Durasi tampilan saldo dalam milidetik (15 detik)
-    const HIJRI_DAY_OFFSET = -1; // Koreksi selisih 1 hari agar tanggal Hijriah selaras dengan patokan aplikasi (29 Jumadil Tsani)
+      const NEXT_PAGE_AFTER_SALDO_URL = "./jam-masjid.html"; // Lanjut ke jam-masjid.html setelah saldo tampil 15 detik
+      const SALDO_DISPLAY_DURATION_MS = 15000; // Durasi tampilan saldo dalam milidetik (15 detik)
+      const FETCH_TIMEOUT_MS = 4500; // Batas waktu tunggu fetch CSV agar tidak menggantung lama
+      const SALDO_CACHE_KEY = "saldo_kas_rows_cache_v1"; // Kunci cache lokal untuk mempercepat render awal
+      const HIJRI_DAY_OFFSET = -1; // Koreksi selisih 1 hari agar 10 Desember 2026 tampil sebagai 1 Rajab 1448 H
 
-    function formatRupiah(num) { // Fungsi untuk memformat angka numerik menjadi format Rupiah Indonesia
-      const n = Number(num) || 0; // Mengonversi input menjadi angka dan fallback ke 0 jika tidak valid
-      return `${n < 0 ? "-" : ""}Rp ${Math.abs(n).toLocaleString("id-ID")}`; // Mengembalikan string berawalan - (jika negatif), "Rp ", dan pemisah ribuan titik
-    } // Menutup fungsi formatRupiah
+      function formatRupiah(num) { // Fungsi untuk memformat angka numerik menjadi format Rupiah Indonesia
+        const n = Number(num) || 0; // Mengonversi input menjadi angka dan fallback ke 0 jika tidak valid
+        return `${n < 0 ? "-" : ""}Rp ${Math.abs(n).toLocaleString("id-ID")}`; // Mengembalikan string berawalan - (jika negatif), "Rp ", dan pemisah ribuan titik
+      } // Menutup fungsi formatRupiah
 
-    function getHijriahDate(dateObj = new Date(), dayOffset = HIJRI_DAY_OFFSET) { // Fungsi konversi tanggal Masehi ke kalender Hijriah dengan offset hari
-      const adjustedDate = new Date(dateObj.getFullYear(), dateObj.getMonth(), dateObj.getDate() + dayOffset); // Menggeser tanggal Masehi sesuai HIJRI_DAY_OFFSET
-      const y = adjustedDate.getFullYear(); // Mengambil tahun Masehi 4 digit
-      const m = adjustedDate.getMonth() + 1; // Mengambil bulan Masehi (1 sampai 12)
-      const d = adjustedDate.getDate(); // Mengambil tanggal Masehi (1 sampai 31)
+      function getHijriahDate(dateObj = new Date(), dayOffset = HIJRI_DAY_OFFSET) { // Fungsi konversi tanggal Masehi ke kalender Hijriah dengan offset hari
+        const adjustedDate = new Date(dateObj.getFullYear(), dateObj.getMonth(), dateObj.getDate() + dayOffset); // Menggeser tanggal Masehi sesuai HIJRI_DAY_OFFSET
+        const y = adjustedDate.getFullYear(); // Mengambil tahun Masehi 4 digit
+        const m = adjustedDate.getMonth() + 1; // Mengambil bulan Masehi (1 sampai 12)
+        const d = adjustedDate.getDate(); // Mengambil tanggal Masehi (1 sampai 31)
 
-      let jd; // Variabel penampung Julian Day Number
-      if (y > 1582 || (y === 1582 && m > 10) || (y === 1582 && m === 10 && d > 14)) { // Cek apakah tanggal menggunakan kalender Gregorian
-        jd = // Rumus Julian Day Number untuk kalender Gregorian
-          Math.floor((1461 * (y + 4800 + Math.floor((m - 14) / 12))) / 4) +
-          Math.floor((367 * (m - 2 - 12 * Math.floor((m - 14) / 12))) / 12) -
-          Math.floor((3 * Math.floor((y + 4900 + Math.floor((m - 14) / 12)) / 100)) / 4) +
-          d -
-          32075;
-      } else { // Jika tanggal menggunakan kalender Julian lama
-        jd = // Rumus Julian Day Number untuk kalender Julian
-          367 * y -
-          Math.floor((7 * (y + 5001 + Math.floor((m - 9) / 7))) / 4) +
-          Math.floor((275 * m) / 9) +
-          d +
-          1729777;
-      } // Menutup percabangan kalender
+        let jd; // Variabel penampung Julian Day Number
+        if (y > 1582 || (y === 1582 && m > 10) || (y === 1582 && m === 10 && d > 14)) { // Cek apakah tanggal menggunakan kalender Gregorian
+          jd = // Rumus Julian Day Number untuk kalender Gregorian
+            Math.floor((1461 * (y + 4800 + Math.floor((m - 14) / 12))) / 4) +
+            Math.floor((367 * (m - 2 - 12 * Math.floor((m - 14) / 12))) / 12) -
+            Math.floor((3 * Math.floor((y + 4900 + Math.floor((m - 14) / 12)) / 100)) / 4) +
+            d -
+            32075;
+        } else { // Jika tanggal menggunakan kalender Julian lama
+          jd = // Rumus Julian Day Number untuk kalender Julian
+            367 * y -
+            Math.floor((7 * (y + 5001 + Math.floor((m - 9) / 7))) / 4) +
+            Math.floor((275 * m) / 9) +
+            d +
+            1729777;
+        } // Menutup percabangan kalender
 
-      let l = jd - 1948440 + 10632; // Menyesuaikan Julian Day Number dengan titik awal epoch Hijriah
-      const n = Math.floor((l - 1) / 10631); // Menghitung jumlah siklus 30 tahun Hijriah
-      l = l - 10631 * n + 354; // Menghitung sisa hari dalam siklus 30 tahun
-      const z = // Menghitung faktor tahun kabisat dalam kalender Hijriah
-        Math.floor((10985 - l) / 5316) * Math.floor((50 * l) / 17719) +
-        Math.floor(l / 5670) * Math.floor((43 * l) / 15238);
-      l = // Menghitung sisa hari pada tahun Hijriah berjalan
-        l -
-        Math.floor((30 - z) / 15) * Math.floor((17719 * z) / 50) -
-        Math.floor(z / 16) * Math.floor((15238 * z) / 43) +
-        29;
+        let l = jd - 1948440 + 10632; // Menyesuaikan Julian Day Number dengan titik awal epoch Hijriah
+        const n = Math.floor((l - 1) / 10631); // Menghitung jumlah siklus 30 tahun Hijriah
+        l = l - 10631 * n + 354; // Menghitung sisa hari dalam siklus 30 tahun
+        const z = // Menghitung faktor tahun kabisat dalam kalender Hijriah
+          Math.floor((10985 - l) / 5316) * Math.floor((50 * l) / 17719) +
+          Math.floor(l / 5670) * Math.floor((43 * l) / 15238);
+        l = // Menghitung sisa hari pada tahun Hijriah berjalan
+          l -
+          Math.floor((30 - z) / 15) * Math.floor((17719 * z) / 50) -
+          Math.floor(z / 16) * Math.floor((15238 * z) / 43) +
+          29;
 
-      const mHijri = Math.floor((24 * l) / 709); // Menghitung nomor bulan Hijriah (1 sampai 12)
-      const dHijri = l - Math.floor((709 * mHijri) / 24); // Menghitung tanggal Hijriah dalam bulan tersebut
-      const yHijri = 30 * n + z - 30; // Menghitung tahun Hijriah
+        const mHijri = Math.floor((24 * l) / 709); // Menghitung nomor bulan Hijriah (1 sampai 12)
+        const dHijri = l - Math.floor((709 * mHijri) / 24); // Menghitung tanggal Hijriah dalam bulan tersebut
+        const yHijri = 30 * n + z - 30; // Menghitung tahun Hijriah
 
-      const bulanHijri = [ // Daftar nama bulan dalam kalender Hijriah
-        "", // Indeks 0 dikosongkan agar nomor bulan 1-12 sesuai
-        "Muharram", // Bulan ke-1
-        "Safar", // Bulan ke-2
-        "Rabi'ul Awal", // Bulan ke-3
-        "Rabi'ul Akhir", // Bulan ke-4
-        "Jumadil Ula", // Bulan ke-5
-        "Jumadil Tsani", // Bulan ke-6 (diseragamkan dengan penamaan di aplikasi)
-        "Rajab", // Bulan ke-7
-        "Sya'ban", // Bulan ke-8
-        "Ramadhan", // Bulan ke-9
-        "Syawal", // Bulan ke-10
-        "Dzulqa'dah", // Bulan ke-11
-        "Dzulhijjah", // Bulan ke-12
-      ]; // Menutup array bulanHijri
+        const bulanHijri = [ // Daftar nama bulan dalam kalender Hijriah
+          "", // Indeks 0 dikosongkan agar nomor bulan 1-12 sesuai
+          "Muharram", // Bulan ke-1
+          "Safar", // Bulan ke-2
+          "Rabi'ul Awal", // Bulan ke-3
+          "Rabi'ul Akhir", // Bulan ke-4
+          "Jumadil Ula", // Bulan ke-5
+          "Jumadil Tsani", // Bulan ke-6 (diseragamkan dengan penamaan di aplikasi)
+          "Rajab", // Bulan ke-7
+          "Sya'ban", // Bulan ke-8
+          "Ramadhan", // Bulan ke-9
+          "Syawal", // Bulan ke-10
+          "Dzulqa'dah", // Bulan ke-11
+          "Dzulhijjah", // Bulan ke-12
+        ]; // Menutup array bulanHijri
 
-      return `${dHijri} ${bulanHijri[mHijri] || ""} ${yHijri} H`; // Menggabungkan tanggal, nama bulan Hijriah, dan akhiran H
-    } // Menutup fungsi getHijriahDate
+        return `${dHijri} ${bulanHijri[mHijri] || ""} ${yHijri} H`; // Menggabungkan tanggal, nama bulan Hijriah, dan akhiran H
+      } // Menutup fungsi getHijriahDate
 
-    function renderTanggal() { // Fungsi untuk menampilkan hari, tanggal Masehi, dan tanggal Hijriah ke layar
-      const now = new Date(); // Mengambil waktu/tanggal saat ini dari perangkat
-      document.getElementById("tv-hari").textContent = now.toLocaleDateString("id-ID", { weekday: "long" }); // Menampilkan nama hari dalam Bahasa Indonesia
-      document.getElementById("tv-masehi").textContent = now.toLocaleDateString("id-ID", { // Menampilkan tanggal Masehi lengkap
-        day: "numeric", // Tanggal angka tanpa nol depan
-        month: "long", // Nama bulan lengkap dalam Bahasa Indonesia
-        year: "numeric", // Tahun 4 digit
-      }); // Menutup opsi format tanggal Masehi
-      document.getElementById("tv-hijriah").innerHTML = // Menampilkan ikon bulan sabit dan tanggal Hijriah
-        `<i class="fas fa-moon text-[11px] text-emerald-500"></i> ${getHijriahDate(now)}`;
-    } // Menutup fungsi renderTanggal
+      function renderTanggal() { // Fungsi untuk menampilkan hari, tanggal Masehi, dan tanggal Hijriah ke layar
+        const now = new Date(); // Mengambil waktu/tanggal saat ini dari perangkat
+        document.getElementById("tv-hari").textContent = now.toLocaleDateString("id-ID", { weekday: "long" }); // Menampilkan nama hari dalam Bahasa Indonesia
+        document.getElementById("tv-masehi").textContent = now.toLocaleDateString("id-ID", { // Menampilkan tanggal Masehi lengkap
+          day: "numeric", // Tanggal angka tanpa nol depan
+          month: "long", // Nama bulan lengkap dalam Bahasa Indonesia
+          year: "numeric", // Tahun 4 digit
+        }); // Menutup opsi format tanggal Masehi
+        document.getElementById("tv-hijriah").innerHTML = // Menampilkan ikon bulan sabit dan tanggal Hijriah
+          `<i class="fas fa-moon text-[11px] text-emerald-500"></i> ${getHijriahDate(now)}`;
+      } // Menutup fungsi renderTanggal
 
-    function parseCSV(text) { // Mengubah teks mentah CSV menjadi array objek per baris data
-      const lines = text // Memulai proses pemecahan teks CSV
-        .trim() // Menghapus spasi atau baris kosong di awal dan akhir teks
-        .split(/\r?\n/) // Memecah teks menjadi array per baris (mendukung CRLF dan LF)
-        .map((line) => line.trim()) // Menghapus spasi berlebih di ujung tiap baris
-        .filter(Boolean); // Membuang baris kosong
-      if (lines.length < 2) return []; // Jika hanya ada header atau kosong, kembalikan array kosong
+      function parseCSV(text) { // Mengubah teks mentah CSV menjadi array objek per baris data
+        const lines = String(text || "") // Memulai proses pemecahan teks CSV secara aman
+          .trim() // Menghapus spasi atau baris kosong di awal dan akhir teks
+          .split(/\r?\n/) // Memecah teks menjadi array per baris (mendukung CRLF dan LF)
+          .map((line) => line.trim()) // Menghapus spasi berlebih di ujung tiap baris
+          .filter(Boolean); // Membuang baris kosong
+        if (lines.length < 2) return []; // Jika hanya ada header atau kosong, kembalikan array kosong
 
-      const headers = lines[0].split(",").map((h) => h.trim()); // Mengambil nama kolom dari baris pertama sebagai header
-      return lines.slice(1).map((line) => { // Memproses baris data mulai dari baris kedua
-        const cols = line.split(",").map((c) => c.trim()); // Memecah nilai tiap kolom berdasarkan koma
-        const obj = {}; // Membuat objek kosong untuk satu baris data
-        headers.forEach((h, i) => { // Memetakan setiap header ke nilai kolom pada indeks yang sama
-          obj[h] = cols[i] ?? ""; // Menyimpan nilai kolom atau string kosong jika undefined
-        }); // Menutup loop pemetaan kolom
-        return obj; // Mengembalikan objek baris
-      }); // Menutup loop baris data
-    } // Menutup fungsi parseCSV
+        const headers = lines[0].replace(/^\uFEFF/, "").split(",").map((h) => h.trim()); // Mengambil header baris pertama dan bersihkan BOM
+        return lines.slice(1).map((line) => { // Memproses baris data mulai dari baris kedua
+          const cols = line.split(",").map((c) => c.trim()); // Memecah nilai tiap kolom berdasarkan koma
+          const obj = {}; // Membuat objek kosong untuk satu baris data
+          headers.forEach((h, i) => { // Memetakan setiap header ke nilai kolom pada indeks yang sama
+            obj[h] = cols[i] ?? ""; // Menyimpan nilai kolom atau string kosong jika undefined
+          }); // Menutup loop pemetaan kolom
+          return obj; // Mengembalikan objek baris
+        }); // Menutup loop baris data
+      } // Menutup fungsi parseCSV
 
-    function getTheme(kode) { // Fungsi menentukan warna dan ikon kartu berdasarkan kode buku kas
-      const key = (kode || "umum").toLowerCase(); // Menormalkan kode ke huruf kecil dengan default 'umum'
-      if (key === "pembangunan") { // Jika kode buku kas adalah pembangunan
-        return { // Mengembalikan konfigurasi tema warna biru untuk Dana Pembangunan
-          icon: "fa-tools", // Ikon perkakas/pembangunan
-          accentBg: "bg-blue-50", // Latar ikon biru muda
-          accentText: "text-blue-600", // Warna teks biru
-          border: "border-blue-100", // Warna garis batas biru muda
-          bar: "bg-blue-500", // Warna indikator garis bawah biru
-        }; // Menutup objek tema pembangunan
-      } // Menutup kondisi pembangunan
-      if (key === "sosial") { // Jika kode buku kas adalah sosial
-        return { // Mengembalikan konfigurasi tema warna amber untuk Dana Sosial
-          icon: "fa-hand-holding-heart", // Ikon tangan dan hati untuk kegiatan sosial
-          accentBg: "bg-amber-50", // Latar ikon amber muda
-          accentText: "text-amber-600", // Warna teks amber
-          border: "border-amber-100", // Warna garis batas amber muda
-          bar: "bg-amber-500", // Warna indikator garis bawah amber
-        }; // Menutup objek tema sosial
-      } // Menutup kondisi sosial
-      return { // Tema default untuk Kas Umum
-        icon: "fa-wallet", // Ikon dompet untuk Kas Umum
-        accentBg: "bg-emerald-50", // Latar ikon hijau emerald muda
-        accentText: "text-emerald-600", // Warna teks hijau emerald
-        border: "border-emerald-100", // Warna garis batas hijau emerald muda
-        bar: "bg-emerald-500", // Warna indikator garis bawah hijau emerald
-      }; // Menutup objek tema umum
-    } // Menutup fungsi getTheme
+      function getTheme(kode) { // Fungsi menentukan warna dan ikon kartu berdasarkan kode buku kas
+        const key = (kode || "umum").toLowerCase(); // Menormalkan kode ke huruf kecil dengan default 'umum'
+        if (key === "pembangunan") { // Jika kode buku kas adalah pembangunan
+          return {
+            icon: "fa-tools",
+            accentBg: "bg-blue-50",
+            accentText: "text-blue-600",
+            border: "border-blue-100",
+            bar: "bg-blue-500",
+          };
+        }
+        if (key === "sosial") { // Jika kode buku kas adalah sosial
+          return {
+            icon: "fa-hand-holding-heart",
+            accentBg: "bg-amber-50",
+            accentText: "text-amber-600",
+            border: "border-amber-100",
+            bar: "bg-amber-500",
+          };
+        }
+        return { // Tema default untuk Kas Umum
+          icon: "fa-wallet",
+          accentBg: "bg-emerald-50",
+          accentText: "text-emerald-600",
+          border: "border-emerald-100",
+          bar: "bg-emerald-500",
+        };
+      } // Menutup fungsi getTheme
 
-    async function loadSaldo() { // Fungsi asinkron untuk mengambil data saldo-kas.csv dan merender kartu saldo
-      renderTanggal(); // Memperbarui tampilan tanggal Masehi dan Hijriah
-      const grid = document.getElementById("saldo-grid"); // Mengambil elemen kontainer grid kartu saldo
+      function renderSaldoCards(rows) { // Merender maksimal 3 kartu saldo ke dalam #saldo-grid
+        const grid = document.getElementById("saldo-grid"); // Mengambil elemen kontainer grid kartu saldo
+        if (!grid) return; // Keluar jika kontainer tidak ada
 
-      try { // Blok percobaan mengambil dan memproses file CSV
-        const res = await fetch(`./saldo-kas.csv?t=${Date.now()}`, { cache: "no-store" }); // Mengambil saldo-kas.csv dengan cache-buster timestamp agar selalu terbaru
-        if (!res.ok) throw new Error("Gagal memuat saldo-kas.csv"); // Melempar error jika status HTTP tidak sukses
-        const text = await res.text(); // Membaca isi respons sebagai teks
-        const rows = parseCSV(text).slice(0, 3); // Mengurai CSV menjadi array objek dan membatasi maksimal 3 kartu saldo
+        const list = (Array.isArray(rows) ? rows : []).slice(0, 3); // Batasi maksimal 3 kartu saldo
+        if (!list.length) { // Jika tidak ada baris data saldo
+          grid.innerHTML = `<div class="col-span-3 text-center py-10 bg-white/95 rounded-3xl border border-slate-200/70 text-slate-500 font-bold">Data saldo belum tersedia di saldo-kas.csv</div>`;
+          return;
+        }
 
-        if (!rows.length) { // Jika tidak ada baris data saldo
-          grid.innerHTML = `<div class="col-span-3 text-center py-10 bg-white/95 rounded-3xl border border-slate-200/70 text-slate-500 font-bold">Data saldo belum tersedia di saldo-kas.csv</div>`; // Menampilkan pesan data kosong
-          return; // Menghentikan eksekusi fungsi lebih lanjut
-        } // Menutup kondisi data kosong
-
-        grid.innerHTML = rows // Merender daftar kartu saldo ke dalam grid
+        grid.innerHTML = list
           .map((r) => { // Mengubah tiap baris data menjadi markup HTML kartu
             const masuk = Number(r.pemasukan) || 0; // Mengambil nominal pemasukan sebagai angka
             const keluar = Number(r.pengeluaran) || 0; // Mengambil nominal pengeluaran sebagai angka
@@ -224,7 +221,7 @@
             const theme = getTheme(r.kode); // Mengambil tema visual sesuai kode buku kas
 
             return `
-              <div class="bg-white/95 backdrop-blur-sm rounded-3xl p-6 sm:p-7 border border-slate-200/70 shadow-lg flex flex-col justify-between"> <!-- Kartu putih bersih untuk satu tipe kas -->
+              <div class="bg-white/95 rounded-3xl p-6 sm:p-7 border border-slate-200/70 shadow-lg flex flex-col justify-between"> <!-- Kartu putih bersih untuk satu tipe kas -->
                 <div> <!-- Bagian atas kartu: judul kas dan nominal saldo saat ini -->
                   <div class="flex items-center gap-3.5 mb-5"> <!-- Baris ikon dan judul/subjudul buku kas -->
                     <div class="w-12 h-12 rounded-2xl ${theme.accentBg} ${theme.accentText} border ${theme.border} flex items-center justify-center text-lg shrink-0"> <!-- Kotak ikon buku kas -->
@@ -259,18 +256,58 @@
                   </div> <!-- Menutup bilah indikator -->
                 </div> <!-- Menutup bagian bawah kartu -->
               </div> <!-- Menutup kartu buku kas -->
-            `; // Menutup template string kartu
-          }) // Menutup map rows
-          .join(""); // Menggabungkan seluruh markup kartu menjadi satu string HTML
-      } catch (err) { // Menangkap error jika fetch atau parsing CSV gagal
-        grid.innerHTML = `<div class="col-span-3 text-center py-10 bg-white/95 rounded-3xl border border-red-200 text-red-600 font-bold">Gagal memuat saldo-kas.csv</div>`; // Menampilkan pesan error di layar
-      } // Menutup blok catch
-    } // Menutup fungsi loadSaldo
+            `;
+          })
+          .join("");
+      } // Menutup fungsi renderSaldoCards
 
-    loadSaldo(); // Menjalankan loadSaldo segera saat halaman dibuka
-    setTimeout(() => {
-      window.location.href = `${NEXT_PAGE_AFTER_SALDO_URL}?v=${Date.now()}`;
-    }, SALDO_DISPLAY_DURATION_MS);
-  </script> <!-- Menutup blok skrip JavaScript -->
+      async function loadSaldo() { // Fungsi asinkron untuk merender cache instan lalu memperbarui dari saldo-kas.csv
+        renderTanggal(); // Memperbarui tampilan tanggal Masehi dan Hijriah
+        const grid = document.getElementById("saldo-grid"); // Mengambil elemen kontainer grid kartu saldo
+
+        let hasRenderedCache = false; // Penanda apakah kartu sudah sempat dirender dari cache lokal
+        try { // Baca cache lokal agar tampilan langsung muncul tanpa menunggu jaringan
+          const cachedRaw = localStorage.getItem(SALDO_CACHE_KEY);
+          if (cachedRaw) {
+            const cachedRows = JSON.parse(cachedRaw);
+            if (Array.isArray(cachedRows) && cachedRows.length) {
+              renderSaldoCards(cachedRows);
+              hasRenderedCache = true;
+            }
+          }
+        } catch (err) {
+          // Abaikan jika localStorage tidak tersedia atau gagal dibaca
+        }
+
+        try { // Blok percobaan mengambil dan memproses file CSV
+          const fetchOptions = { cache: "no-store" }; // Hindari cache respons lama
+          if (typeof AbortSignal !== "undefined" && typeof AbortSignal.timeout === "function") { // Batas waktu agar tidak menggantung lama
+            fetchOptions.signal = AbortSignal.timeout(FETCH_TIMEOUT_MS);
+          }
+
+          const res = await fetch(`./saldo-kas.csv?t=${Date.now()}`, fetchOptions); // Mengambil saldo-kas.csv dengan cache-buster timestamp
+          if (!res.ok) throw new Error("Gagal memuat saldo-kas.csv"); // Melempar error jika status HTTP tidak sukses
+          const text = await res.text(); // Membaca isi respons sebagai teks
+          const rows = parseCSV(text).slice(0, 3); // Mengurai CSV menjadi array objek dan membatasi maksimal 3 kartu saldo
+
+          try { // Simpan hasil terbaru ke localStorage untuk pemuatan berikutnya
+            localStorage.setItem(SALDO_CACHE_KEY, JSON.stringify(rows));
+          } catch (err) {
+            // Abaikan jika gagal menyimpan cache
+          }
+
+          renderSaldoCards(rows); // Render kartu dengan data terbaru dari CSV
+        } catch (err) { // Menangkap error jika fetch atau parsing CSV gagal
+          if (!hasRenderedCache && grid) { // Hanya tampilkan pesan error jika belum ada data cache yang tampil
+            grid.innerHTML = `<div class="col-span-3 text-center py-10 bg-white/95 rounded-3xl border border-red-200 text-red-600 font-bold">Gagal memuat saldo-kas.csv</div>`;
+          }
+        } // Menutup blok catch
+      } // Menutup fungsi loadSaldo
+
+      loadSaldo(); // Menjalankan loadSaldo segera saat halaman dibuka
+      setTimeout(() => { // Jadwalkan perpindahan otomatis ke halaman berikutnya setelah durasi tampil selesai
+        window.location.href = `${NEXT_PAGE_AFTER_SALDO_URL}?v=${Date.now()}`;
+      }, SALDO_DISPLAY_DURATION_MS);
+    </script> <!-- Menutup blok skrip JavaScript -->
   </body> <!-- Menutup body -->
 </html> <!-- Menutup dokumen HTML -->
