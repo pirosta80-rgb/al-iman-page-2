@@ -656,65 +656,65 @@
       tryNext(0); // Mulai dari indeks 0
     })();
 
-    function getHijriDate(date) { // Menghitung tanggal Hijriah dengan penamaan bulan Jumadil Tsani
-      let day = date.getDate(); // Tanggal Masehi
-      let month = date.getMonth() + 1; // Bulan Masehi (1-12)
-      let year = date.getFullYear(); // Tahun Masehi
-      if (month < 3) { // Penyesuaian bulan Januari/Februari untuk rumus Julian Day
-        year -= 1; // Kurangi tahun
-        month += 12; // Tambah 12 ke bulan
-      }
-      const a = Math.floor(year / 100); // Faktor abad
-      const b = 2 - a + Math.floor(a / 4); // Koreksi kalender Gregorian
-      const jd = // Julian Day Number
-        Math.floor(365.25 * (year + 4716)) +
-        Math.floor(30.6001 * (month + 1)) +
-        day +
-        b -
-        1524;
+    const HIJRI_DAY_OFFSET = -1; // Samakan nilai offset hari Hijriah dengan yang dipakai di saldo.html (misal: 0, -1, atau +1)
 
-      const ijd = jd + 1; // Penyesuaian hari Hijriah
-      let z = ijd - 1948440; // Selisih dari titik acuan Hijriah
-      const cyc = Math.floor(z / 10631); // Siklus 30 tahun Hijriah
-      z = z % 10631; // Sisa hari dalam siklus
-      const yH = Math.floor(z / 354.366); // Perkiraan tahun dalam siklus
-      z = Math.floor(z - yH * 354.366); // Sisa hari tahun berjalan
-      const mH = Math.floor((z + 28.5001) / 29.5); // Perkiraan bulan Hijriah
-      const dH = Math.floor(z - mH * 29.5 + 30.6); // Perkiraan tanggal Hijriah
+function getHijriDate(dateObj = new Date(), dayOffset = HIJRI_DAY_OFFSET) { // Fungsi konversi Masehi ke Hijriah sesuai saldo.html
+  const adjustedDate = new Date(dateObj.getFullYear(), dateObj.getMonth(), dateObj.getDate() + dayOffset); // Geser tanggal sesuai offset hari
+  const y = adjustedDate.getFullYear(); // Tahun Masehi 4 digit
+  const m = adjustedDate.getMonth() + 1; // Bulan Masehi (1-12)
+  const d = adjustedDate.getDate(); // Tanggal Masehi (1-31)
 
-      let finalYear = Math.floor(yH + cyc * 30 + 1); // Tahun Hijriah akhir
-      let finalMonthIdx = mH - 1; // Indeks array bulan (0-11)
-      let finalDay = dH; // Tanggal Hijriah akhir
+  let jd; // Julian Day Number
+  if (y > 1582 || (y === 1582 && m > 10) || (y === 1582 && m === 10 && d > 14)) { // Kalender Gregorian
+    jd =
+      Math.floor((1461 * (y + 4800 + Math.floor((m - 14) / 12))) / 4) +
+      Math.floor((367 * (m - 2 - 12 * Math.floor((m - 14) / 12))) / 12) -
+      Math.floor((3 * Math.floor((y + 4900 + Math.floor((m - 14) / 12)) / 100)) / 4) +
+      d -
+      32075;
+  } else { // Kalender Julian lama
+    jd =
+      367 * y -
+      Math.floor((7 * (y + 5001 + Math.floor((m - 9) / 7))) / 4) +
+      Math.floor((275 * m) / 9) +
+      d +
+      1729777;
+  }
 
-      if (finalDay > 30) { // Jika melebihi 30 hari, gulung ke bulan berikutnya
-        finalDay = 1; // Tanggal 1
-        finalMonthIdx += 1; // Bulan berikutnya
-        if (finalMonthIdx > 11) { // Jika lewat bulan ke-12, masuk tahun Hijriah baru
-          finalMonthIdx = 0; // Muharram
-          finalYear += 1; // Tambah tahun
-        }
-      }
+  let l = jd - 1948440 + 10632; // Penyesuaian titik awal epoch Hijriah
+  const n = Math.floor((l - 1) / 10631); // Siklus 30 tahun Hijriah
+  l = l - 10631 * n + 354; // Sisa hari dalam siklus
+  const z =
+    Math.floor((10985 - l) / 5316) * Math.floor((50 * l) / 17719) +
+    Math.floor(l / 5670) * Math.floor((43 * l) / 15238); // Faktor tahun kabisat Hijriah
+  l =
+    l -
+    Math.floor((30 - z) / 15) * Math.floor((17719 * z) / 50) -
+    Math.floor(z / 16) * Math.floor((15238 * z) / 43) +
+    29; // Sisa hari pada tahun Hijriah berjalan
 
-      if (finalMonthIdx < 0) finalMonthIdx = 0; // Batas bawah indeks bulan
-      if (finalMonthIdx > 11) finalMonthIdx = 11; // Batas atas indeks bulan
+  const mHijri = Math.floor((24 * l) / 709); // Nomor bulan Hijriah (1-12)
+  const dHijri = l - Math.floor((709 * mHijri) / 24); // Tanggal Hijriah
+  const yHijri = 30 * n + z - 30; // Tahun Hijriah
 
-      const bulan = [ // Daftar nama bulan Hijriah
-        "Muharram", // Bulan 1
-        "Safar", // Bulan 2
-        "Rabi'ul Awwal", // Bulan 3
-        "Rabi'ul Akhir", // Bulan 4
-        "Jumadil Awwal", // Bulan 5
-        "Jumadil Tsani", // Bulan 6
-        "Rajab", // Bulan 7
-        "Sya'ban", // Bulan 8
-        "Ramadhan", // Bulan 9
-        "Syawal", // Bulan 10
-        "Dzulqo'dah", // Bulan 11
-        "Dzulhijjah" // Bulan 12
-      ];
+  const bulanHijri = [ // Daftar nama bulan Hijriah diseragamkan dengan saldo.html
+    "",
+    "Muharram",
+    "Safar",
+    "Rabi'ul Awal",
+    "Rabi'ul Akhir",
+    "Jumadil Ula",
+    "Jumadil Tsani",
+    "Rajab",
+    "Sya'ban",
+    "Ramadhan",
+    "Syawal",
+    "Dzulqa'dah",
+    "Dzulhijjah",
+  ];
 
-      return `${finalDay} ${bulan[finalMonthIdx]} ${finalYear} H`; // Format akhir tanggal Hijriah
-    }
+  return `${dHijri} ${bulanHijri[mHijri] || ""} ${yHijri} H`; // Hasil format tanggal Hijriah
+}
 
     function updateDateTime() { // Memperbarui jam digital, tanggal Masehi, dan tanggal Hijriah
       const now = new Date(); // Waktu lokal saat ini
