@@ -728,15 +728,52 @@
       document.getElementById("hijri-display").textContent = getHijriDate(now); // Tampilkan tanggal Hijriah
     }
 
-    async function getPrayers() { // Mengambil jadwal waktu sholat dari API dan menerapkan koreksi menit
+    function renderPrayerCards(finalJadwal) { // Merender 6 kartu waktu sholat dari objek jadwal yang sudah diproses
+      if (!finalJadwal) return; // Keluar jika jadwal kosong
+      let html = ""; // Penampung markup 6 kartu waktu sholat
+
+      Object.values(PRAYER_NAMES).forEach((label) => { // Iterasi sesuai urutan label waktu sholat
+        const timeStr = finalJadwal[label]; // Ambil jam HH:MM
+        if (!timeStr) return; // Lewati jika tidak ada nilai jam
+
+        html += `
+          <div class="prayer-card" data-sholat="${label}"> <!-- Kartu waktu sholat ${label} -->
+            <div class="prayer-name">${label}</div> <!-- Nama sholat -->
+            <div class="prayer-time">${timeStr}</div> <!-- Jam sholat -->
+            <div class="prayer-countdown" id="timer-${label}"></div> <!-- Hitung mundur menuju waktu sholat -->
+          </div>`; // Akhir kartu
+      });
+
+      const cardsEl = document.getElementById("prayer-cards"); // Ambil wadah grid kartu
+      if (cardsEl && html) { // Pastikan wadah ada dan markup terbentuk
+        cardsEl.innerHTML = html; // Render 6 kartu ke layar
+        checkStatus(); // Segera perbarui status waktu sholat dan hitung mundur
+      }
+    }
+
+    async function getPrayers() { // Mengambil jadwal waktu sholat dari API (dengan fallback ke cache localStorage)
+      try { // Coba baca cache lokal terlebih dahulu agar kartu cepat muncul tanpa menunggu jaringan
+        const cached = JSON.parse(localStorage.getItem("jadwalSholat") || "null"); // Ambil data tersimpan di localStorage
+        if (cached) { // Jika cache tersedia
+          renderPrayerCards(cached); // Render kartu dari cache sementara
+        }
+      } catch (err) { // Abaikan jika localStorage tidak bisa diakses atau JSON rusak
+        // Diabaikan jika localStorage bermasalah
+      }
+
       try { // Blok percobaan fetch API
+        const fetchOptions = { cache: "no-store" }; // Hindari cache respons lama
+        if (typeof AbortSignal !== "undefined" && typeof AbortSignal.timeout === "function") { // Tambahkan timeout jika didukung browser
+          fetchOptions.signal = AbortSignal.timeout(8000); // Batas tunggu 8 detik
+        }
+
         const res = await fetch( // Panggil endpoint jadwal waktu sholat Bekasi & sekitarnya
-          "https://api.aladhan.com/v1/timings?latitude=-6.2772&longitude=107.0452&method=99&fajr=20&isha=11"
+          "https://api.aladhan.com/v1/timings?latitude=-6.2772&longitude=107.0452&method=99&fajr=20&isha=11",
+          fetchOptions
         );
         const json = await res.json(); // Parsing JSON respons
         const timings = json.data.timings; // Objek waktu sholat mentah
         const finalJadwal = {}; // Penampung jadwal akhir setelah koreksi
-        let html = ""; // Penampung markup 6 kartu waktu sholat
 
         Object.keys(PRAYER_NAMES).forEach((key) => { // Iterasi tiap waktu sholat
           const [h, m] = timings[key].split(":").map(Number); // Pecah jam dan menit dari API
@@ -745,19 +782,11 @@
           const timeStr = d.toTimeString().slice(0, 5); // Ambil format HH:MM
           const label = PRAYER_NAMES[key]; // Nama sholat berbahasa Indonesia
           finalJadwal[label] = timeStr; // Simpan ke jadwal akhir
-
-          html += `
-            <div class="prayer-card" data-sholat="${label}"> <!-- Kartu waktu sholat ${label} -->
-              <div class="prayer-name">${label}</div> <!-- Nama sholat -->
-              <div class="prayer-time">${timeStr}</div> <!-- Jam sholat -->
-              <div class="prayer-countdown" id="timer-${label}"></div> <!-- Hitung mundur menuju waktu sholat -->
-            </div>`; // Akhir kartu
         });
 
-        document.getElementById("prayer-cards").innerHTML = html; // Render 6 kartu ke layar
         localStorage.setItem("jadwalSholat", JSON.stringify(finalJadwal)); // Simpan jadwal ke localStorage
-        checkStatus(); // Segera cek status waktu saat ini
-      } catch (err) { // Jika gagal mengambil data API
+        renderPrayerCards(finalJadwal); // Render 6 kartu dengan data terbaru
+      } catch (err) { // Jika gagal mengambil data API, kartu tetap mengandalkan cache jika ada
         console.error(err); // Catat error di console
       }
     }
