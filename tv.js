@@ -1,12 +1,19 @@
 const INTERVAL_SLIDE_MS = 15000; // Durasi tiap slide tampil sebelum berganti otomatis (15 detik)
 const INTERVAL_RELOAD_MS = 900000; // Interval refresh ulang data CSV di latar belakang (15 menit)
+const FETCH_TIMEOUT_MS = 4500; // Batas waktu tunggu per permintaan CSV agar tidak menggantung lama
+
+const CACHE_KEYS = { // Kunci penyimpanan cache lokal di browser/webview TV
+  rawatib: "tv_cache_rawatib_v1",
+  jumat: "tv_cache_jumat_v1",
+  waktuSholat: "tv_cache_waktu_sholat_v1",
+};
 
 const PRAYER_META = { // Data acuan estimasi waktu (WIB) dan keterangan singkat tiap waktu sholat (cadangan/fallback)
-  SUBUH: { minutes: 4 * 60 + 5, jamEstimasi: "04.05 WIB", info: "Sholat Subuh Berjamaah" }, // Acuan Subuh
-  DZUHUR: { minutes: 11 * 60 + 45, jamEstimasi: "11.45 WIB", info: "Sholat Dzuhur Berjamaah" }, // Acuan Dzuhur
-  ASHAR: { minutes: 15 * 60 + 10, jamEstimasi: "15.10 WIB", info: "Sholat Ashar Berjamaah" }, // Acuan Ashar
-  MAGHRIB: { minutes: 17 * 60 + 55, jamEstimasi: "17.55 WIB", info: "Sholat Maghrib Berjamaah" }, // Acuan Maghrib
-  ISYA: { minutes: 19 * 60 + 8, jamEstimasi: "19.08 WIB", info: "Sholat Isya Berjamaah" }, // Acuan Isya
+  SUBUH: { minutes: 4 * 60 + 5, jamEstimasi: "04.05 WIB", info: "Sholat Subuh Berjamaah" },
+  DZUHUR: { minutes: 11 * 60 + 45, jamEstimasi: "11.45 WIB", info: "Sholat Dzuhur Berjamaah" },
+  ASHAR: { minutes: 15 * 60 + 10, jamEstimasi: "15.10 WIB", info: "Sholat Ashar Berjamaah" },
+  MAGHRIB: { minutes: 17 * 60 + 55, jamEstimasi: "17.55 WIB", info: "Sholat Maghrib Berjamaah" },
+  ISYA: { minutes: 19 * 60 + 8, jamEstimasi: "19.08 WIB", info: "Sholat Isya Berjamaah" },
 };
 
 const elJam = document.getElementById("tv-jam"); // Elemen jam digital real-time
@@ -21,232 +28,249 @@ const elSyncInfo = document.getElementById("tv-sync-info"); // Teks informasi su
 const slides = [ // Daftar slide yang dirotasikan secara bergantian
   {
     el: document.getElementById("slide-rawatib"), // Slide 1: Rawatib Hari Ini
-    label: "Rawatib Hari Ini", // Label tampilan di footer
+    label: "Rawatib Hari Ini",
   },
   {
     el: document.getElementById("slide-jumat"), // Slide 2: Sholat Jum'at Terdekat
-    label: "Sholat Jum'at Terdekat", // Label tampilan di footer
+    label: "Sholat Jum'at Terdekat",
   },
 ];
 
 let activeSlideIndex = 0; // Indeks slide yang sedang aktif (0 = Rawatib, 1 = Jum'at)
 let cachedRawatibRows = []; // Menyimpan data Rawatib terakhir agar status waktu sholat tetap aktual
 
-// ============================================================================
-// >>> [FITUR SALDO KAS - ROTASI KE saldo.html] MULAI <<<
-// Konfigurasi khusus perpindahan dari tv.html ke halaman terpisah saldo.html
-// ============================================================================
 const SALDO_PAGE_URL = "./saldo.html"; // Nama file halaman HTML khusus saldo kas
 const SALDO_ROTATE_AFTER_JUMAT = true; // true = pindah ke saldo.html setelah slide Jum'at tampil sekali
 const SALDO_ROTATE_DELAY_MS = 15000; // Waktu tunggu (ms) sebelum pindah ke saldo.html (15 detik)
 let saldoRedirectTimer = null; // Penampung timer redirect agar tidak menumpuk
 let slideIntervalTimer = null; // Penampung interval rotasi slide Rawatib <-> Jum'at
-// ============================================================================
-// >>> [FITUR SALDO KAS - ROTASI KE saldo.html] KONFIGURASI SELESAI <<<
-// ============================================================================
 
 function padZero(num) { // Menambahkan angka 0 di depan angka satuan (contoh: 5 -> "05")
-  return String(num).padStart(2, "0"); // Format 2 digit dengan padding nol
+  return String(num).padStart(2, "0");
 }
 
 function getTodayISO(dateObj = new Date()) { // Mengambil tanggal lokal dalam format YYYY-MM-DD
-  const year = dateObj.getFullYear(); // Tahun 4 digit
-  const month = padZero(dateObj.getMonth() + 1); // Bulan 01-12
-  const day = padZero(dateObj.getDate()); // Tanggal 01-31
-  return `${year}-${month}-${day}`; // Hasil YYYY-MM-DD
+  const year = dateObj.getFullYear();
+  const month = padZero(dateObj.getMonth() + 1);
+  const day = padZero(dateObj.getDate());
+  return `${year}-${month}-${day}`;
 }
 
 function getEffectiveRawatibISO(now = new Date()) { // Menentukan tanggal jadwal Rawatib: pindah ke besok saat waktu Isya sudah masuk
-  const nowMinutes = now.getHours() * 60 + now.getMinutes(); // Total menit berjalan hari ini
-  const isyaMinutes = PRAYER_META.ISYA ? PRAYER_META.ISYA.minutes : 19 * 60 + 8; // Batas menit masuk waktu Isya
-  const isAfterIsya = nowMinutes >= isyaMinutes; // Cek apakah sudah masuk waktu Isya atau lebih malam
+  const nowMinutes = now.getHours() * 60 + now.getMinutes();
+  const isyaMinutes = PRAYER_META.ISYA ? PRAYER_META.ISYA.minutes : 19 * 60 + 8;
+  const isAfterIsya = nowMinutes >= isyaMinutes;
 
-  const targetDate = new Date(now); // Salinan objek tanggal saat ini
-  if (isAfterIsya) { // Jika waktu Isya sudah masuk, geser ke hari berikutnya
-    targetDate.setDate(targetDate.getDate() + 1); // Tambah 1 hari
+  const targetDate = new Date(now);
+  if (isAfterIsya) {
+    targetDate.setDate(targetDate.getDate() + 1);
   }
 
   return {
-    iso: getTodayISO(targetDate), // Tanggal target format YYYY-MM-DD
-    isAfterIsya, // Penanda apakah pergeseran terjadi karena sudah masuk Isya
+    iso: getTodayISO(targetDate),
+    isAfterIsya,
   };
 }
 
 function applyPrayerTimeFromCSV(prayerKey, timeStr) { // Memperbarui minutes dan jamEstimasi di PRAYER_META dari string "HH:MM"
-  if (!PRAYER_META[prayerKey] || !timeStr) return; // Lewati jika kunci atau nilai jam kosong
-  const match = String(timeStr).trim().match(/^(\d{1,2})[:.](\d{2})$/); // Dukung pemisah ":" atau "."
-  if (!match) return; // Abaikan jika format jam tidak valid
+  if (!PRAYER_META[prayerKey] || !timeStr) return;
+  const match = String(timeStr).trim().match(/^(\d{1,2})[:.](\d{2})$/);
+  if (!match) return;
 
-  const hh = Number(match[1]); // Jam (0-23)
-  const mm = Number(match[2]); // Menit (0-59)
-  if (hh < 0 || hh > 23 || mm < 0 || mm > 59) return; // Validasi rentang waktu
+  const hh = Number(match[1]);
+  const mm = Number(match[2]);
+  if (hh < 0 || hh > 23 || mm < 0 || mm > 59) return;
 
-  PRAYER_META[prayerKey].minutes = hh * 60 + mm; // Perbarui total menit sejak tengah malam
-  PRAYER_META[prayerKey].jamEstimasi = `${padZero(hh)}.${padZero(mm)} WIB`; // Perbarui teks jam tampil
+  PRAYER_META[prayerKey].minutes = hh * 60 + mm;
+  PRAYER_META[prayerKey].jamEstimasi = `${padZero(hh)}.${padZero(mm)} WIB`;
 }
 
 function syncPrayerMetaWithRows(timeRows) { // Mencocokkan baris tanggal hari ini atau "default" ke PRAYER_META
-  if (!Array.isArray(timeRows) || !timeRows.length) return; // Tidak ada baris waktu sholat
+  if (!Array.isArray(timeRows) || !timeRows.length) return;
 
-  const todayISO = getTodayISO(); // Tanggal hari ini (YYYY-MM-DD)
+  const todayISO = getTodayISO();
   const targetRow =
     timeRows.find((r) => String(r.tanggal || "").trim() === todayISO) ||
-    timeRows.find((r) => String(r.tanggal || "").trim().toLowerCase() === "default"); // Fallback ke baris default
+    timeRows.find((r) => String(r.tanggal || "").trim().toLowerCase() === "default");
 
-  if (!targetRow) return; // Tidak ditemukan baris yang cocok
+  if (!targetRow) return;
 
-  applyPrayerTimeFromCSV("SUBUH", targetRow.subuh); // Update Subuh
-  applyPrayerTimeFromCSV("DZUHUR", targetRow.dzuhur); // Update Dzuhur
-  applyPrayerTimeFromCSV("ASHAR", targetRow.ashar); // Update Ashar
-  applyPrayerTimeFromCSV("MAGHRIB", targetRow.maghrib); // Update Maghrib
-  applyPrayerTimeFromCSV("ISYA", targetRow.isya); // Update Isya
+  applyPrayerTimeFromCSV("SUBUH", targetRow.subuh);
+  applyPrayerTimeFromCSV("DZUHUR", targetRow.dzuhur);
+  applyPrayerTimeFromCSV("ASHAR", targetRow.ashar);
+  applyPrayerTimeFromCSV("MAGHRIB", targetRow.maghrib);
+  applyPrayerTimeFromCSV("ISYA", targetRow.isya);
 }
 
 function getPrayerStatusInfo(prayerName, nowMinutes, isToday) { // Mengembalikan teks status & kelas warna badge
-  if (!isToday) { // Jika tanggal yang tampil bukan tepat hari ini (atau sudah bergeser ke hari berikutnya)
-    return { text: "Terjadwal", cssClass: "status-upcoming" }; // Gunakan warna hijau standar
+  if (!isToday) {
+    return { text: "Terjadwal", cssClass: "status-upcoming" };
   }
 
-  const meta = PRAYER_META[prayerName]; // Ambil data acuan waktu sholat
-  if (!meta) { // Fallback jika nama waktu tidak terdaftar
-    return { text: "Jadwal Aktif", cssClass: "status-upcoming" }; // Default hijau
+  const meta = PRAYER_META[prayerName];
+  if (!meta) {
+    return { text: "Jadwal Aktif", cssClass: "status-upcoming" };
   }
 
-  const diff = nowMinutes - meta.minutes; // Selisih menit: positif berarti sudah lewat acuan
+  const diff = nowMinutes - meta.minutes;
 
-  if (diff > 45) { // Sudah lewat lebih dari 45 menit dari waktu acuan
-    return { text: "Telah Berlalu", cssClass: "status-passed" }; // Badge merah untuk waktu yang telah berlalu
+  if (diff > 45) {
+    return { text: "Telah Berlalu", cssClass: "status-passed" };
   }
 
-  if (Math.abs(diff) <= 45) { // Dalam rentang ±45 menit dari waktu sholat
-    return { text: "Mendekati / Berjalan", cssClass: "status-active" }; // Badge kuning/amber untuk waktu aktif/mendekati
+  if (Math.abs(diff) <= 45) {
+    return { text: "Mendekati / Berjalan", cssClass: "status-active" };
   }
 
-  return { text: "Menunggu Waktu", cssClass: "status-upcoming" }; // Badge hijau untuk waktu yang belum tiba
+  return { text: "Menunggu Waktu", cssClass: "status-upcoming" };
 }
 
 function updateClock() { // Memperbarui jam, tanggal, dan status waktu sholat secara berkala
-  const now = new Date(); // Ambil waktu saat ini
-  const jamStr = `${padZero(now.getHours())}:${padZero(now.getMinutes())}:${padZero(now.getSeconds())}`; // Format HH:MM:SS
-  const tglStr = now.toLocaleDateString("id-ID", { // Format tanggal Indonesia
-    weekday: "long", // Nama hari penuh
-    day: "numeric", // Tanggal angka
-    month: "long", // Nama bulan penuh
-    year: "numeric", // Tahun penuh
+  const now = new Date();
+  const jamStr = `${padZero(now.getHours())}:${padZero(now.getMinutes())}:${padZero(now.getSeconds())}`;
+  const tglStr = now.toLocaleDateString("id-ID", {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+    year: "numeric",
   });
 
-  if (elJam) elJam.textContent = jamStr; // Tampilkan jam ke header
-  if (elTanggal) elTanggal.textContent = tglStr; // Tampilkan tanggal ke header
+  if (elJam) elJam.textContent = jamStr;
+  if (elTanggal) elTanggal.textContent = tglStr;
 
-  if (cachedRawatibRows.length > 0 && now.getSeconds() === 0) { // Segarkan status & pergantian jadwal Isya tiap ganti menit
-    renderRawatib(cachedRawatibRows); // Render ulang dengan acuan waktu terbaru
+  if (cachedRawatibRows.length > 0 && now.getSeconds() === 0) {
+    renderRawatib(cachedRawatibRows);
   }
 }
 
-function parseCSV(csvText) { // Mengubah teks CSV menjadi array of object berdasarkan baris header pertama
-  const lines = csvText // Mulai dari teks mentah CSV
-    .replace(/\r\n/g, "\n") // Normalisasi CRLF Windows ke LF
-    .replace(/\r/g, "\n") // Normalisasi CR ke LF
-    .split("\n") // Pisahkan per baris
-    .map((line) => line.trim()) // Hapus spasi di ujung baris
-    .filter((line) => line.length > 0); // Abaikan baris kosong
+function parseCSV(csvText) { // Mengubah teks CSV menjadi array of object dengan dukungan tanda kutip ganda
+  const lines = String(csvText || "")
+    .replace(/\r\n/g, "\n")
+    .replace(/\r/g, "\n")
+    .split("\n")
+    .map((line) => line.trim())
+    .filter((line) => line.length > 0);
 
-  if (lines.length < 2) return []; // Kembalikan array kosong jika tidak ada baris data
+  if (lines.length < 2) return [];
 
-  const splitRow = (rowStr) => { // Memecah satu baris CSV dengan dukungan tanda kutip ganda ("...")
-    const result = []; // Menampung nilai tiap kolom
-    let current = ""; // Penampung karakter kolom aktif
-    let inQuotes = false; // Status apakah posisi sedang di dalam tanda kutip
+  const splitRow = (rowStr) => {
+    const result = [];
+    let current = "";
+    let inQuotes = false;
 
-    for (let i = 0; i < rowStr.length; i++) { // Iterasi setiap karakter
-      const ch = rowStr[i]; // Karakter saat ini
-      const nextCh = rowStr[i + 1]; // Karakter berikutnya
+    for (let i = 0; i < rowStr.length; i++) {
+      const ch = rowStr[i];
+      const nextCh = rowStr[i + 1];
 
-      if (ch === '"' && inQuotes && nextCh === '"') { // Escaped quote ("") di dalam kutip
-        current += '"'; // Tambahkan kutip literal
-        i++; // Lompati karakter kutip kedua
-      } else if (ch === '"') { // Tanda kutip pembuka atau penutup
-        inQuotes = !inQuotes; // Toggle status inQuotes
-      } else if (ch === "," && !inQuotes) { // Koma di luar kutip menandakan batas kolom
-        result.push(current.trim()); // Simpan kolom
-        current = ""; // Reset kolom berikutnya
-      } else { // Karakter biasa (termasuk koma di dalam kutip)
-        current += ch; // Rangkai ke kolom aktif
+      if (ch === '"' && inQuotes && nextCh === '"') {
+        current += '"';
+        i++;
+      } else if (ch === '"') {
+        inQuotes = !inQuotes;
+      } else if (ch === "," && !inQuotes) {
+        result.push(current.trim());
+        current = "";
+      } else {
+        current += ch;
       }
     }
-    result.push(current.trim()); // Simpan kolom terakhir
-    return result; // Kembalikan array kolom
+    result.push(current.trim());
+    return result;
   };
 
-  const headers = splitRow(lines[0]).map((h) => h.replace(/^\uFEFF/, "").trim().toLowerCase()); // Ambil header baris 1, bersihkan BOM & samakan huruf kecil
-  const rows = []; // Penampung baris data
+  const headers = splitRow(lines[0]).map((h) => h.replace(/^\uFEFF/, "").trim().toLowerCase());
+  const rows = [];
 
-  for (let i = 1; i < lines.length; i++) { // Proses mulai baris ke-2
-    const values = splitRow(lines[i]); // Pecah nilai kolom
-    const obj = {}; // Object untuk satu baris
-    headers.forEach((header, idx) => { // Petakan header ke nilai kolom
-      obj[header] = values[idx] !== undefined ? values[idx] : ""; // Default string kosong jika kurang kolom
+  for (let i = 1; i < lines.length; i++) {
+    const values = splitRow(lines[i]);
+    const obj = {};
+    headers.forEach((header, idx) => {
+      obj[header] = values[idx] !== undefined ? values[idx] : "";
     });
-    rows.push(obj); // Tambahkan ke daftar baris
+    rows.push(obj);
   }
 
-  return rows; // Kembalikan hasil parsing
+  return rows;
 }
 
-async function fetchCSV(filename) { // Mengambil file CSV tanpa cache lama menggunakan parameter timestamp
-  const cacheBuster = `v=${Date.now()}`; // Timestamp unik untuk cache busting
-  const sep = filename.includes("?") ? "&" : "?"; // Tentukan pemisah query string
-  const response = await fetch(`${filename}${sep}${cacheBuster}`, { cache: "no-store" }); // Request tanpa cache browser
-  if (!response.ok) { // Cek status HTTP sukses
-    throw new Error(`Gagal memuat ${filename} (status ${response.status})`); // Lempar error jika gagal
+async function fetchCSV(filename) { // Mengambil file CSV tanpa cache lama dengan batas waktu agar cepat pulih bila lambat
+  const cacheBuster = `v=${Date.now()}`;
+  const sep = filename.includes("?") ? "&" : "?";
+  const fetchOptions = { cache: "no-store" };
+
+  if (typeof AbortSignal !== "undefined" && typeof AbortSignal.timeout === "function") {
+    fetchOptions.signal = AbortSignal.timeout(FETCH_TIMEOUT_MS);
   }
-  return await response.text(); // Kembalikan isi CSV sebagai teks
+
+  const response = await fetch(`${filename}${sep}${cacheBuster}`, fetchOptions);
+  if (!response.ok) {
+    throw new Error(`Gagal memuat ${filename} (status ${response.status})`);
+  }
+  return await response.text();
+}
+
+function readCache(key) { // Membaca data cache JSON dari localStorage secara aman
+  try {
+    const raw = localStorage.getItem(key);
+    return raw ? JSON.parse(raw) : null;
+  } catch (err) {
+    return null;
+  }
+}
+
+function writeCache(key, data) { // Menyimpan data JSON ke localStorage secara aman
+  try {
+    localStorage.setItem(key, JSON.stringify(data));
+  } catch (err) {
+    // Abaikan jika penyimpanan penuh atau dibatasi
+  }
 }
 
 function renderRawatib(rows) { // Merender 5 kartu waktu sholat Rawatib dengan proporsi isi lengkap
-  if (!elRawatibGrid || !elRawatibBadge) return; // Pastikan elemen tersedia
+  if (!elRawatibGrid || !elRawatibBadge) return;
 
-  if (!rows.length) { // Jika CSV kosong
-    elRawatibBadge.textContent = "Data Kosong"; // Update badge
-    elRawatibGrid.innerHTML = `<p class="tv-loading">Belum ada data pada jadwal-rawatib.csv</p>`; // Pesan kosong
-    return; // Hentikan eksekusi
+  const validRows = Array.isArray(rows) ? rows : [];
+  if (!validRows.length) {
+    elRawatibBadge.textContent = "Data Kosong";
+    elRawatibGrid.innerHTML = `<p class="tv-loading">Belum ada data pada jadwal-rawatib.csv</p>`;
+    return;
   }
 
-  const now = new Date(); // Waktu lokal saat ini
-  const todayISO = getTodayISO(now); // Tanggal kalender hari ini (YYYY-MM-DD)
-  const effective = getEffectiveRawatibISO(now); // Tanggal jadwal efektif (bergeser ke besok sejak masuk Isya)
-  const targetISO = effective.iso; // Tanggal target pencarian di CSV
+  const now = new Date();
+  const todayISO = getTodayISO(now);
+  const effective = getEffectiveRawatibISO(now);
+  const targetISO = effective.iso;
 
-  let targetRow = rows.find((r) => String(r.tanggal || "").trim() === targetISO); // Cari baris sesuai tanggal efektif
-  let isExactToday = !effective.isAfterIsya && Boolean(targetRow); // Hitung status jam sholat berjalan hanya jika masih hari ini sebelum Isya
+  let targetRow = validRows.find((r) => String(r.tanggal || "").trim() === targetISO);
+  let isExactToday = !effective.isAfterIsya && Boolean(targetRow);
 
-  if (!targetRow) { // Jika tanggal target tidak ditemukan pada CSV
-    targetRow = rows.find((r) => String(r.tanggal || "").trim() >= targetISO) || rows[0]; // Ambil jadwal terdekat atau baris pertama
-    isExactToday = String(targetRow.tanggal || "").trim() === todayISO && !effective.isAfterIsya; // Cek ulang apakah tepat hari ini
+  if (!targetRow) {
+    targetRow = validRows.find((r) => String(r.tanggal || "").trim() >= targetISO) || validRows[0];
+    isExactToday = String(targetRow.tanggal || "").trim() === todayISO && !effective.isAfterIsya;
   }
 
-  const labelTgl = targetRow.hari || targetRow.tanggal; // Label hari/tanggal
-  if (effective.isAfterIsya && String(targetRow.tanggal || "").trim() !== todayISO) { // Jika sudah masuk Isya dan tampil jadwal hari berikutnya
-    elRawatibBadge.textContent = `Jadwal Petugas Rawatib  • ${labelTgl}`; // Informasi jelas bahwa jadwal sudah berganti ke hari berikutnya
+  const labelTgl = targetRow.hari || targetRow.tanggal;
+  if (effective.isAfterIsya && String(targetRow.tanggal || "").trim() !== todayISO) {
+    elRawatibBadge.textContent = `Jadwal Petugas Rawatib  • ${labelTgl}`;
   } else {
-    elRawatibBadge.textContent = isExactToday ? `Hari : • ${labelTgl}` : `Jadwal: ${labelTgl}`; // Set teks badge normal
+    elRawatibBadge.textContent = isExactToday ? `Hari : • ${labelTgl}` : `Jadwal: ${labelTgl}`;
   }
 
-  const nowMinutes = now.getHours() * 60 + now.getMinutes(); // Total menit sejak tengah malam
+  const nowMinutes = now.getHours() * 60 + now.getMinutes();
 
-  const daftarWaktu = [ // Daftar 5 waktu sholat sesuai nama kolom CSV
-    { nama: "SUBUH", imam: targetRow.subuh_imam, muadzin: targetRow.subuh_muadzin }, // Subuh
-    { nama: "DZUHUR", imam: targetRow.dzuhur_imam, muadzin: targetRow.dzuhur_muadzin }, // Dzuhur
-    { nama: "ASHAR", imam: targetRow.ashar_imam, muadzin: targetRow.ashar_muadzin }, // Ashar
-    { nama: "MAGHRIB", imam: targetRow.maghrib_imam, muadzin: targetRow.maghrib_muadzin }, // Maghrib
-    { nama: "ISYA", imam: targetRow.isya_imam, muadzin: targetRow.isya_muadzin }, // Isya
+  const daftarWaktu = [
+    { nama: "SUBUH", imam: targetRow.subuh_imam, muadzin: targetRow.subuh_muadzin },
+    { nama: "DZUHUR", imam: targetRow.dzuhur_imam, muadzin: targetRow.dzuhur_muadzin },
+    { nama: "ASHAR", imam: targetRow.ashar_imam, muadzin: targetRow.ashar_muadzin },
+    { nama: "MAGHRIB", imam: targetRow.maghrib_imam, muadzin: targetRow.maghrib_muadzin },
+    { nama: "ISYA", imam: targetRow.isya_imam, muadzin: targetRow.isya_muadzin },
   ];
 
-  elRawatibGrid.innerHTML = daftarWaktu // Bangun HTML 5 kartu yang terisi seimbang dari atas ke bawah
-    .map((w) => { // Proses tiap slot waktu sholat
-      const meta = PRAYER_META[w.nama] || { jamEstimasi: "-", info: "Sholat Berjamaah" }; // Metadata waktu sholat
-      const status = getPrayerStatusInfo(w.nama, nowMinutes, isExactToday); // Info teks dan kelas warna badge
-      const isPassedCard = status.cssClass === "status-passed"; // Penanda apakah waktu sholat sudah berlalu
+  elRawatibGrid.innerHTML = daftarWaktu
+    .map((w) => {
+      const meta = PRAYER_META[w.nama] || { jamEstimasi: "-", info: "Sholat Berjamaah" };
+      const status = getPrayerStatusInfo(w.nama, nowMinutes, isExactToday);
+      const isPassedCard = status.cssClass === "status-passed";
 
       return `
         <div class="waktu-card ${isPassedCard ? "is-passed" : ""}">
@@ -274,52 +298,56 @@ function renderRawatib(rows) { // Merender 5 kartu waktu sholat Rawatib dengan p
         </div>
       `;
     })
-    .join(""); // Gabungkan menjadi satu string HTML
+    .join("");
 }
 
 function renderJumat(rows) { // Merender jadwal Sholat Jum'at terdekat dari tanggal hari ini
-  if (!elJumatCard || !elJumatBadge) return; // Pastikan elemen tersedia
+  if (!elJumatCard || !elJumatBadge) return;
 
-  if (!rows.length) { // Jika CSV Jum'at kosong
-    elJumatBadge.textContent = "Data Kosong"; // Update badge
-    elJumatCard.innerHTML = `<p class="tv-loading">Belum ada data pada jadwal-jumat.csv</p>`; // Pesan kosong
-    return; // Hentikan eksekusi
+  const validRows = (Array.isArray(rows) ? rows : []).filter(
+    (r) => String(r.tanggal || "").trim() !== ""
+  );
+
+  if (!validRows.length) {
+    elJumatBadge.textContent = "Data Kosong";
+    elJumatCard.innerHTML = `<p class="tv-loading">Belum ada data valid pada jadwal-jumat.csv</p>`;
+    return;
   }
 
-  const todayISO = getTodayISO(); // Tanggal hari ini (YYYY-MM-DD)
-  const sorted = [...rows].sort((a, b) => String(a.tanggal).localeCompare(String(b.tanggal))); // Urutkan tanggal naik
-  const upcoming = sorted.find((r) => r.tanggal >= todayISO) || sorted[sorted.length - 1]; // Ambil Jum'at terdekat atau terakhir
+  const todayISO = getTodayISO();
+  const sorted = [...validRows].sort((a, b) =>
+    String(a.tanggal).trim().localeCompare(String(b.tanggal).trim())
+  );
+  const upcoming =
+    sorted.find((r) => String(r.tanggal).trim() >= todayISO) || sorted[sorted.length - 1];
 
-  elJumatBadge.textContent = upcoming.label_tanggal || upcoming.tanggal; // Tampilkan label tanggal pada badge
+  const labelTgl = String(upcoming.label_tanggal || upcoming.tanggal || "-").trim();
+  elJumatBadge.textContent = labelTgl;
 
   elJumatCard.innerHTML = `
     <div class="jumat-row">
       <div class="jumat-label">Hari / Tanggal</div>
-      <div class="jumat-value">${upcoming.label_tanggal || upcoming.tanggal || "-"}</div>
+      <div class="jumat-value">${labelTgl}</div>
     </div>
     <div class="jumat-row">
       <div class="jumat-label">Khatib</div>
-      <div class="jumat-value">${upcoming.khatib || "-"}</div>
+      <div class="jumat-value">${String(upcoming.khatib || "-").trim() || "-"}</div>
     </div>
     <div class="jumat-row">
       <div class="jumat-label">Imam</div>
-      <div class="jumat-value">${upcoming.imam || "-"}</div>
+      <div class="jumat-value">${String(upcoming.imam || "-").trim() || "-"}</div>
     </div>
     <div class="jumat-row">
       <div class="jumat-label">Muadzin</div>
-      <div class="jumat-value">${upcoming.muadzin || "-"}</div>
+      <div class="jumat-value">${String(upcoming.muadzin || "-").trim() || "-"}</div>
     </div>
     <div class="jumat-row">
       <div class="jumat-label">Catatan</div>
-      <div class="jumat-value">${upcoming.catatan || "-"}</div>
+      <div class="jumat-value">${String(upcoming.catatan || "-").trim() || "-"}</div>
     </div>
-  `; // Render detail petugas Jum'at ke kartu
+  `;
 }
 
-// ============================================================================
-// >>> [FITUR SALDO KAS - ROTASI KE saldo.html] FUNGSI MULAI <<<
-// Menjadwalkan dan menjalankan perpindahan otomatis ke saldo.html
-// ============================================================================
 function goToSaldoPage() { // Mengalihkan halaman browser ke saldo.html dengan cache-buster
   if (slideIntervalTimer) {
     clearInterval(slideIntervalTimer);
@@ -329,99 +357,115 @@ function goToSaldoPage() { // Mengalihkan halaman browser ke saldo.html dengan c
     clearTimeout(saldoRedirectTimer);
     saldoRedirectTimer = null;
   }
-  const sep = SALDO_PAGE_URL.includes("?") ? "&" : "?"; // Tentukan pemisah parameter query
-  window.location.replace(`${SALDO_PAGE_URL}${sep}v=${Date.now()}`); // Pindah langsung tanpa menyisakan history slide lama
+  const sep = SALDO_PAGE_URL.includes("?") ? "&" : "?";
+  window.location.replace(`${SALDO_PAGE_URL}${sep}v=${Date.now()}`);
 }
 
 function scheduleSaldoRotation() { // Menjadwalkan pindah ke saldo.html setelah slide Jum'at tampil penuh
-  if (!SALDO_ROTATE_AFTER_JUMAT) return; // Lewati jika rotasi ke saldo dinonaktifkan
-  if (slideIntervalTimer) { // Hentikan rotasi balik ke Rawatib saat slide Jum'at sedang berjalan menuju saldo.html
+  if (!SALDO_ROTATE_AFTER_JUMAT) return;
+  if (slideIntervalTimer) {
     clearInterval(slideIntervalTimer);
     slideIntervalTimer = null;
   }
-  if (saldoRedirectTimer) clearTimeout(saldoRedirectTimer); // Bersihkan timer lama jika ada
-  saldoRedirectTimer = setTimeout(goToSaldoPage, SALDO_ROTATE_DELAY_MS); // Jadwalkan perpindahan ke saldo.html
+  if (saldoRedirectTimer) clearTimeout(saldoRedirectTimer);
+  saldoRedirectTimer = setTimeout(goToSaldoPage, SALDO_ROTATE_DELAY_MS);
 }
-// ============================================================================
-// >>> [FITUR SALDO KAS - ROTASI KE saldo.html] FUNGSI SELESAI <<<
-// ============================================================================
 
 function switchSlide() { // Mengganti slide aktif secara bergantian antara Rawatib dan Sholat Jum'at
-  activeSlideIndex = (activeSlideIndex + 1) % slides.length; // Pindah ke slide berikutnya lalu kembali ke awal
+  activeSlideIndex = (activeSlideIndex + 1) % slides.length;
 
-  slides.forEach((s, idx) => { // Perbarui kelas aktif pada setiap slide
-    if (!s.el) return; // Lewati jika elemen slide tidak ada
-    s.el.classList.toggle("is-active", idx === activeSlideIndex); // Aktifkan hanya slide terpilih
+  slides.forEach((s, idx) => {
+    if (!s.el) return;
+    s.el.classList.toggle("is-active", idx === activeSlideIndex);
   });
 
-  const currentSlide = slides[activeSlideIndex]; // Slide yang sedang aktif
-  if (elSlideInfo && currentSlide) { // Perbarui keterangan mode slide di footer
-    elSlideInfo.textContent = `Mode Otomatis: ${currentSlide.label} (berganti tiap ${INTERVAL_SLIDE_MS / 1000} detik)`; // Info slide & durasi
+  const currentSlide = slides[activeSlideIndex];
+  if (elSlideInfo && currentSlide) {
+    elSlideInfo.textContent = `Mode Otomatis: ${currentSlide.label} (berganti tiap ${INTERVAL_SLIDE_MS / 1000} detik)`;
   }
 
-  // >>> [FITUR SALDO KAS - ROTASI KE saldo.html] TRIGGER SAAT MASUK SLIDE JUM'AT <<<
-  if (activeSlideIndex === 1) { // Indeks 1 = Sholat Jum'at Terdekat (setelah Rawatib tampil dulu)
-    scheduleSaldoRotation(); // Jadwalkan pindah ke saldo.html setelah 15 detik di slide Jum'at
+  if (activeSlideIndex === 1) {
+    scheduleSaldoRotation();
   }
 }
 
-async function loadSchedules() { // Memuat dan merender ketiga file CSV
-  let waktuSholatLoaded = false; // Penanda apakah jadwal-waktu-sholat.csv berhasil dimuat
+async function loadSchedules() { // Memuat dan merender CSV secara paralel dengan cache instan agar loading cepat
+  const cachedWaktu = readCache(CACHE_KEYS.waktuSholat);
+  const cachedRawatib = readCache(CACHE_KEYS.rawatib);
+  const cachedJumat = readCache(CACHE_KEYS.jumat);
 
-  try { // Coba muat jadwal-waktu-sholat.csv terlebih dahulu agar PRAYER_META terbarui sebelum render Rawatib
-    const waktuSholatText = await fetchCSV("jadwal-waktu-sholat.csv"); // Baca CSV jam waktu sholat
-    const waktuSholatRows = parseCSV(waktuSholatText); // Parse CSV jam waktu sholat
-    syncPrayerMetaWithRows(waktuSholatRows); // Perbarui PRAYER_META sesuai tanggal hari ini / default
-    waktuSholatLoaded = true; // Tandai berhasil dimuat
-  } catch (err) { // Jika jadwal-waktu-sholat.csv belum ada atau gagal diakses, tetap pakai PRAYER_META bawaan
-    console.warn("Memakai acuan PRAYER_META bawaan:", err.message); // Log peringatan non-fatal
+  if (Array.isArray(cachedWaktu) && cachedWaktu.length) {
+    syncPrayerMetaWithRows(cachedWaktu);
+  }
+  if (Array.isArray(cachedRawatib) && cachedRawatib.length && !cachedRawatibRows.length) {
+    cachedRawatibRows = cachedRawatib;
+    renderRawatib(cachedRawatib);
+  }
+  if (Array.isArray(cachedJumat) && cachedJumat.length && elJumatCard && elJumatCard.querySelector(".tv-loading")) {
+    renderJumat(cachedJumat);
   }
 
-  try { // Coba ambil jadwal-rawatib.csv dan jadwal-jumat.csv secara paralel
-    const [rawatibText, jumatText] = await Promise.all([ // Fetch paralel
-      fetchCSV("jadwal-rawatib.csv"), // Baca CSV Rawatib
-      fetchCSV("jadwal-jumat.csv"), // Baca CSV Jum'at
-    ]);
+  const [waktuResult, rawatibResult, jumatResult] = await Promise.allSettled([
+    fetchCSV("jadwal-waktu-sholat.csv"),
+    fetchCSV("jadwal-rawatib.csv"),
+    fetchCSV("jadwal-jumat.csv"),
+  ]);
 
-    const rawatibRows = parseCSV(rawatibText); // Parse CSV Rawatib
-    const jumatRows = parseCSV(jumatText); // Parse CSV Jum'at
+  let waktuSholatLoaded = false;
+  if (waktuResult.status === "fulfilled") {
+    const waktuSholatRows = parseCSV(waktuResult.value);
+    syncPrayerMetaWithRows(waktuSholatRows);
+    writeCache(CACHE_KEYS.waktuSholat, waktuSholatRows);
+    waktuSholatLoaded = true;
+  } else {
+    console.warn("Memakai acuan PRAYER_META bawaan:", waktuResult.reason?.message || waktuResult.reason);
+  }
 
-    cachedRawatibRows = rawatibRows; // Simpan cache data Rawatib di memori
-
-    renderRawatib(rawatibRows); // Tampilkan jadwal Rawatib dengan jam acuan terbaru
-    renderJumat(jumatRows); // Tampilkan jadwal Jum'at terdekat
-
-    const now = new Date(); // Waktu sinkronisasi terakhir
-    if (elSyncInfo) { // Perbarui informasi sinkronisasi di footer
-      const sumberInfo = waktuSholatLoaded
-        ? "jadwal-rawatib.csv, jadwal-jumat.csv & jadwal-waktu-sholat.csv"
-        : "jadwal-rawatib.csv & jadwal-jumat.csv"; // Sesuaikan label sumber jika CSV waktu sholat memakai fallback
-      elSyncInfo.textContent = `Sumber: ${sumberInfo} • Update: ${padZero(now.getHours())}:${padZero(now.getMinutes())}:${padZero(now.getSeconds())}`; // Tampilkan jam update
+  if (rawatibResult.status === "fulfilled") {
+    const rawatibRows = parseCSV(rawatibResult.value);
+    cachedRawatibRows = rawatibRows;
+    writeCache(CACHE_KEYS.rawatib, rawatibRows);
+    renderRawatib(rawatibRows);
+  } else {
+    console.error(rawatibResult.reason);
+    if (elRawatibGrid && !cachedRawatibRows.length) {
+      elRawatibGrid.innerHTML = `<p class="tv-loading">Gagal memuat jadwal-rawatib.csv. Pastikan server lokal aktif dan file tersedia.</p>`;
     }
-  } catch (err) { // Tangani error jika file tidak ditemukan atau gagal diakses
-    console.error(err); // Cetak error ke Console browser
-    if (elRawatibGrid) { // Tampilkan pesan error pada area Rawatib
-      elRawatibGrid.innerHTML = `<p class="tv-loading">Gagal memuat jadwal-rawatib.csv. Pastikan server lokal aktif dan file tersedia.</p>`; // Pesan error
+  }
+
+  if (jumatResult.status === "fulfilled") {
+    const jumatRows = parseCSV(jumatResult.value);
+    writeCache(CACHE_KEYS.jumat, jumatRows);
+    renderJumat(jumatRows);
+  } else {
+    console.error(jumatResult.reason);
+    if (elJumatCard && (!Array.isArray(cachedJumat) || !cachedJumat.length)) {
+      elJumatCard.innerHTML = `<p class="tv-loading">Gagal memuat jadwal-jumat.csv. Pastikan server lokal aktif dan file tersedia.</p>`;
     }
-    if (elJumatCard) { // Tampilkan pesan error pada area Jum'at
-      elJumatCard.innerHTML = `<p class="tv-loading">Gagal memuat jadwal-jumat.csv. Pastikan server lokal aktif dan file tersedia.</p>`; // Pesan error
-    }
+  }
+
+  const now = new Date();
+  if (elSyncInfo && (rawatibResult.status === "fulfilled" || jumatResult.status === "fulfilled")) {
+    const sumberInfo = waktuSholatLoaded
+      ? "jadwal-rawatib.csv, jadwal-jumat.csv & jadwal-waktu-sholat.csv"
+      : "jadwal-rawatib.csv & jadwal-jumat.csv";
+    elSyncInfo.textContent = `Sumber: ${sumberInfo} • Update: ${padZero(now.getHours())}:${padZero(now.getMinutes())}:${padZero(now.getSeconds())}`;
   }
 }
 
 function initTV() { // Inisialisasi tampilan TV saat halaman siap
-  updateClock(); // Tampilkan jam langsung tanpa jeda 1 detik pertama
-  setInterval(updateClock, 1000); // Perbarui jam setiap 1 detik
+  updateClock();
+  setInterval(updateClock, 1000);
 
-  loadSchedules(); // Muat data CSV saat pertama kali dibuka
-  setInterval(loadSchedules, INTERVAL_RELOAD_MS); // Muat ulang CSV secara berkala
+  loadSchedules();
+  setInterval(loadSchedules, INTERVAL_RELOAD_MS);
 
-  if (elSlideInfo && slides[activeSlideIndex]) { // Set informasi awal slide di footer
-    elSlideInfo.textContent = `Mode Otomatis: ${slides[activeSlideIndex].label} (berganti tiap ${INTERVAL_SLIDE_MS / 1000} detik)`; // Info awal
+  if (elSlideInfo && slides[activeSlideIndex]) {
+    elSlideInfo.textContent = `Mode Otomatis: ${slides[activeSlideIndex].label} (berganti tiap ${INTERVAL_SLIDE_MS / 1000} detik)`;
   }
 
   if (slideIntervalTimer) clearInterval(slideIntervalTimer);
-  slideIntervalTimer = setInterval(switchSlide, INTERVAL_SLIDE_MS); // Jalankan rotasi slide otomatis
+  slideIntervalTimer = setInterval(switchSlide, INTERVAL_SLIDE_MS);
 }
 
-document.addEventListener("DOMContentLoaded", initTV); // Jalankan initTV setelah DOM siap
+document.addEventListener("DOMContentLoaded", initTV);
