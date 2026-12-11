@@ -1,6 +1,7 @@
 const INTERVAL_SLIDE_MS = 15000; // Durasi tiap slide tampil sebelum berganti otomatis (15 detik)
 const INTERVAL_RELOAD_MS = 900000; // Interval refresh ulang data CSV di latar belakang (15 menit)
 const FETCH_TIMEOUT_MS = 4500; // Batas waktu tunggu per permintaan CSV agar tidak menggantung lama
+const JUMAT_SWITCH_HOUR = 13; // Batas jam pada hari Jum'at (13:00) untuk pindah ke jadwal Jum'at berikutnya
 
 const CACHE_KEYS = { // Kunci penyimpanan cache lokal di browser/webview TV
   rawatib: "tv_cache_rawatib_v1",
@@ -38,6 +39,7 @@ const slides = [ // Daftar slide yang dirotasikan secara bergantian
 
 let activeSlideIndex = 0; // Indeks slide yang sedang aktif (0 = Rawatib, 1 = Jum'at)
 let cachedRawatibRows = []; // Menyimpan data Rawatib terakhir agar status waktu sholat tetap aktual
+let cachedJumatRows = []; // Menyimpan data Jum'at terakhir agar tampilan bisa ikut disegarkan saat melewati jam 13:00
 
 const SALDO_PAGE_URL = "./saldo.html"; // Nama file halaman HTML khusus saldo kas
 const SALDO_ROTATE_AFTER_JUMAT = true; // true = pindah ke saldo.html setelah slide Jum'at tampil sekali
@@ -54,6 +56,14 @@ function getTodayISO(dateObj = new Date()) { // Mengambil tanggal lokal dalam fo
   const month = padZero(dateObj.getMonth() + 1);
   const day = padZero(dateObj.getDate());
   return `${year}-${month}-${day}`;
+}
+
+function getEffectiveJumatISO(now = new Date()) { // Menentukan tanggal acuan Jum'at: geser ke besok jika hari Jum'at sudah lewat jam 13:00
+  const targetDate = new Date(now);
+  if (now.getDay() === 5 && now.getHours() >= JUMAT_SWITCH_HOUR) {
+    targetDate.setDate(targetDate.getDate() + 1);
+  }
+  return getTodayISO(targetDate);
 }
 
 function getEffectiveRawatibISO(now = new Date()) { // Menentukan tanggal jadwal Rawatib: pindah ke besok saat waktu Isya sudah masuk
@@ -125,7 +135,7 @@ function getPrayerStatusInfo(prayerName, nowMinutes, isToday) { // Mengembalikan
   return { text: "Menunggu Waktu", cssClass: "status-upcoming" };
 }
 
-function updateClock() { // Memperbarui jam, tanggal, dan status waktu sholat secara berkala
+function updateClock() { // Memperbarui jam, tanggal, dan status jadwal secara berkala
   const now = new Date();
   const jamStr = `${padZero(now.getHours())}:${padZero(now.getMinutes())}:${padZero(now.getSeconds())}`;
   const tglStr = now.toLocaleDateString("id-ID", {
@@ -138,8 +148,13 @@ function updateClock() { // Memperbarui jam, tanggal, dan status waktu sholat se
   if (elJam) elJam.textContent = jamStr;
   if (elTanggal) elTanggal.textContent = tglStr;
 
-  if (cachedRawatibRows.length > 0 && now.getSeconds() === 0) {
-    renderRawatib(cachedRawatibRows);
+  if (now.getSeconds() === 0) {
+    if (cachedRawatibRows.length > 0) {
+      renderRawatib(cachedRawatibRows);
+    }
+    if (cachedJumatRows.length > 0 && now.getDay() === 5 && now.getHours() >= JUMAT_SWITCH_HOUR) {
+      renderJumat(cachedJumatRows);
+    }
   }
 }
 
@@ -301,7 +316,7 @@ function renderRawatib(rows) { // Merender 5 kartu waktu sholat Rawatib dengan p
     .join("");
 }
 
-function renderJumat(rows) { // Merender jadwal Sholat Jum'at terdekat dari tanggal hari ini
+function renderJumat(rows) { // Merender jadwal Sholat Jum'at terdekat (bergeser ke Jum'at depan setelah jam 13:00 hari Jum'at)
   if (!elJumatCard || !elJumatBadge) return;
 
   const validRows = (Array.isArray(rows) ? rows : []).filter(
@@ -314,12 +329,12 @@ function renderJumat(rows) { // Merender jadwal Sholat Jum'at terdekat dari tang
     return;
   }
 
-  const todayISO = getTodayISO();
+  const refISO = getEffectiveJumatISO(new Date());
   const sorted = [...validRows].sort((a, b) =>
     String(a.tanggal).trim().localeCompare(String(b.tanggal).trim())
   );
   const upcoming =
-    sorted.find((r) => String(r.tanggal).trim() >= todayISO) || sorted[sorted.length - 1];
+    sorted.find((r) => String(r.tanggal).trim() >= refISO) || sorted[sorted.length - 1];
 
   const labelTgl = String(upcoming.label_tanggal || upcoming.tanggal || "-").trim();
   elJumatBadge.textContent = labelTgl;
@@ -401,7 +416,8 @@ async function loadSchedules() { // Memuat dan merender CSV secara paralel denga
     cachedRawatibRows = cachedRawatib;
     renderRawatib(cachedRawatib);
   }
-  if (Array.isArray(cachedJumat) && cachedJumat.length && elJumatCard && elJumatCard.querySelector(".tv-loading")) {
+  if (Array.isArray(cachedJumat) && cachedJumat.length && !cachedJumatRows.length) {
+    cachedJumatRows = cachedJumat;
     renderJumat(cachedJumat);
   }
 
@@ -435,11 +451,12 @@ async function loadSchedules() { // Memuat dan merender CSV secara paralel denga
 
   if (jumatResult.status === "fulfilled") {
     const jumatRows = parseCSV(jumatResult.value);
+    cachedJumatRows = jumatRows;
     writeCache(CACHE_KEYS.jumat, jumatRows);
     renderJumat(jumatRows);
   } else {
     console.error(jumatResult.reason);
-    if (elJumatCard && (!Array.isArray(cachedJumat) || !cachedJumat.length)) {
+    if (elJumatCard && !cachedJumatRows.length) {
       elJumatCard.innerHTML = `<p class="tv-loading">Gagal memuat jadwal-jumat.csv. Pastikan server lokal aktif dan file tersedia.</p>`;
     }
   }
