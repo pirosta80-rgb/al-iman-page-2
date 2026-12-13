@@ -4,269 +4,579 @@
     <meta charset="UTF-8" /> <!-- Mengatur encoding karakter UTF-8 agar huruf dan simbol tampil benar -->
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /> <!-- Mengatur viewport responsif untuk layar TV maupun perangkat lain -->
     <title>Saldo Kas Masjid Al-Iman - TV</title> <!-- Menentukan judul tab/halaman browser -->
-    <script src="https://cdn.tailwindcss.com"></script> <!-- Memuat Tailwind CSS via CDN untuk styling utilitas -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" /> <!-- Memuat ikon Font Awesome via CDN -->
-    <style> /* Membuka blok gaya CSS internal */
-      :root { /* Variabel root dokumen */
-        color-scheme: light dark; /* Mendukung skema warna terang/gelap */
-        forced-color-adjust: none; /* Mencegah paksaan warna sistem */
+    <style> /* Membuka blok gaya CSS internal dengan nuansa warna senada tv.html & jam-masjid.html */
+      :root { /* Palet warna utama senada halaman jadwal sholat & imam */
+        --bg-base: #071021; /* Warna dasar gelap navy */
+        --bg-elevated: #0d1b2e; /* Warna permukaan gelap yang lebih terang */
+        --card-bg: rgba(15, 23, 42, 0.86); /* Latar kartu gelap semi-transparan */
+        --border-subtle: rgba(148, 163, 184, 0.22); /* Garis batas tipis lembut */
+        --emerald: #34d399; /* Warna aksen hijau zamrud */
+        --emerald-deep: #10b981; /* Warna hijau aksen lebih pekat */
+        --gold: #fbbf24; /* Warna emas untuk nominal utama */
+        --blue: #60a5fa; /* Warna biru untuk aksen Dana Pembangunan */
+        --amber: #fbbf24; /* Warna amber/emas untuk aksen Dana Sosial */
+        --red-soft: #f87171; /* Warna merah lembut untuk pengeluaran */
+        --text-primary: #f8fafc; /* Warna teks utama */
+        --text-secondary: #cbd5e1; /* Warna teks sekunder */
+        --text-muted: #94a3b8; /* Warna teks redup */
       }
 
-      html, body { /* Gaya dasar html dan body */
-        color-scheme: light dark; /* Menyamakan skema warna pada html dan body */
-        forced-color-adjust: none; /* Menjaga konsistensi warna */
+      * { /* Reset margin, padding, dan box-sizing */
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
       }
 
-      #saldo-grid > div { /* Memastikan kartu di dalam grid saldo tetap berwarna putih terang */
-        background-color: #ffffff !important; /* Latar kartu putih bersih */
-        color: #0f172a !important; /* Warna teks gelap agar mudah dibaca */
-        backdrop-filter: none !important; /* Menonaktifkan backdrop-filter pada kartu */
-        -webkit-backdrop-filter: none !important; /* Menonaktifkan prefix webkit backdrop-filter */
-        forced-color-adjust: none; /* Menjaga warna kartu tidak berubah */
+      html, body { /* Gaya dasar root html dan body */
+        width: 100%;
+        min-height: 100vh;
+        overflow-x: hidden;
+        font-family: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+        color: var(--text-primary);
+        background-color: var(--bg-base);
+      }
+
+      .saldo-bg { /* Lapisan latar belakang gelap dengan gradasi & foto masjid */
+        position: fixed;
+        inset: 0;
+        z-index: 0;
+        background-color: var(--bg-base);
+        background-image:
+          radial-gradient(circle at 15% 12%, rgba(16, 185, 129, 0.14), transparent 45%),
+          radial-gradient(circle at 85% 85%, rgba(251, 191, 36, 0.08), transparent 45%),
+          linear-gradient(180deg, rgba(7, 16, 33, 0.72) 0%, rgba(10, 22, 41, 0.84) 100%),
+          var(--bg-img, url("./img/masjid-bg.png"));
+        background-position: center;
+        background-size: cover;
+        background-repeat: no-repeat;
+      }
+
+      .saldo-container { /* Kontainer utama di atas latar belakang */
+        position: relative;
+        z-index: 1;
+        max-width: 1280px;
+        min-height: 100vh;
+        margin: 0 auto;
+        padding: 28px 24px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 24px;
+      }
+
+      .header-row { /* Baris header: identitas masjid di kiri, kartu tanggal di kanan */
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 20px;
+      }
+
+      .header-badge { /* Badge label sistem informasi kas DKM */
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 5px 14px;
+        border-radius: 999px;
+        font-size: 0.72rem;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.1em;
+        color: var(--emerald);
+        background: rgba(16, 185, 129, 0.14);
+        border: 1px solid rgba(52, 211, 153, 0.35);
+        margin-bottom: 10px;
+      }
+
+      .header-title { /* Judul salam utama */
+        font-size: 2.6rem;
+        font-weight: 900;
+        line-height: 1.05;
+        letter-spacing: -0.02em;
+        color: var(--text-primary);
+      }
+
+      .header-subtitle { /* Nama lengkap masjid */
+        font-size: 0.85rem;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.14em;
+        color: var(--emerald);
+        margin-top: 8px;
+      }
+
+      .header-address { /* Alamat masjid */
+        font-size: 0.85rem;
+        font-weight: 500;
+        color: var(--text-secondary);
+        margin-top: 4px;
+      }
+
+      .date-card { /* Kartu tanggal di sisi kanan header */
+        background: var(--card-bg);
+        border: 1px solid var(--border-subtle);
+        border-top: 3px solid var(--emerald-deep);
+        border-radius: 22px;
+        padding: 16px 20px;
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        min-width: 290px;
+        box-shadow: 0 12px 28px rgba(0, 0, 0, 0.32);
+      }
+
+      .date-icon-box { /* Kotak ikon kalender */
+        width: 46px;
+        height: 46px;
+        border-radius: 14px;
+        background: rgba(16, 185, 129, 0.14);
+        border: 1px solid rgba(52, 211, 153, 0.35);
+        color: var(--emerald);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+      }
+
+      .date-day { /* Nama hari */
+        font-size: 0.72rem;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.12em;
+        color: var(--text-muted);
+      }
+
+      .date-masehi { /* Tanggal Masehi */
+        font-size: 1.15rem;
+        font-weight: 800;
+        color: var(--text-primary);
+        margin-top: 2px;
+      }
+
+      .date-hijriah { /* Tanggal Hijriah */
+        font-size: 0.82rem;
+        font-weight: 700;
+        font-style: italic;
+        color: var(--gold);
+        margin-top: 3px;
+      }
+
+      .saldo-grid { /* Grid 3 kolom untuk kartu saldo kas */
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 22px;
+        margin: auto 0;
+        padding: 8px 0;
+      }
+
+      .saldo-card { /* Kartu saldo dengan warna gelap senada tema jadwal */
+        background: var(--card-bg);
+        border: 1px solid var(--border-subtle);
+        border-top: 4px solid var(--emerald);
+        border-radius: 22px;
+        padding: 24px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        box-shadow: 0 14px 32px rgba(0, 0, 0, 0.32);
+      }
+
+      .saldo-card.theme-pembangunan { /* Aksen biru untuk Dana Pembangunan */
+        border-top-color: var(--blue);
+      }
+
+      .saldo-card.theme-sosial { /* Aksen emas/amber untuk Dana Sosial */
+        border-top-color: var(--amber);
+      }
+
+      .card-top-row { /* Baris ikon & judul buku kas */
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        margin-bottom: 20px;
+      }
+
+      .card-icon { /* Kotak ikon buku kas */
+        width: 48px;
+        height: 48px;
+        border-radius: 15px;
+        background: rgba(16, 185, 129, 0.14);
+        border: 1px solid rgba(52, 211, 153, 0.35);
+        color: var(--emerald);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+      }
+
+      .theme-pembangunan .card-icon { /* Warna ikon Dana Pembangunan */
+        background: rgba(96, 165, 250, 0.14);
+        border-color: rgba(96, 165, 250, 0.35);
+        color: var(--blue);
+      }
+
+      .theme-sosial .card-icon { /* Warna ikon Dana Sosial */
+        background: rgba(251, 191, 36, 0.14);
+        border-color: rgba(251, 191, 36, 0.35);
+        color: var(--amber);
+      }
+
+      .card-title { /* Judul buku kas */
+        font-size: 1.15rem;
+        font-weight: 800;
+        color: var(--text-primary);
+        line-height: 1.2;
+      }
+
+      .card-subtitle { /* Subjudul buku kas */
+        font-size: 0.78rem;
+        font-weight: 600;
+        color: var(--text-muted);
+        margin-top: 2px;
+      }
+
+      .saldo-caption { /* Label Saldo Saat Ini */
+        font-size: 0.72rem;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.12em;
+        color: var(--text-muted);
+        margin-bottom: 4px;
+      }
+
+      .saldo-value { /* Nominal saldo utama */
+        font-size: 2.15rem;
+        font-weight: 900;
+        letter-spacing: -0.02em;
+        color: var(--gold);
+        font-variant-numeric: tabular-nums;
+        margin-bottom: 20px;
+      }
+
+      .card-flow { /* Grid pemasukan & pengeluaran */
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+        padding-top: 14px;
+        border-top: 1px solid rgba(148, 163, 184, 0.16);
+      }
+
+      .flow-right { /* Rata kanan untuk kolom pengeluaran */
+        text-align: right;
+      }
+
+      .flow-label { /* Label Pemasukan / Pengeluaran */
+        display: block;
+        font-size: 0.68rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        color: var(--text-muted);
+        margin-bottom: 3px;
+      }
+
+      .flow-in { /* Nilai pemasukan */
+        font-size: 0.92rem;
+        font-weight: 800;
+        color: var(--emerald);
+        font-variant-numeric: tabular-nums;
+      }
+
+      .flow-out { /* Nilai pengeluaran */
+        font-size: 0.92rem;
+        font-weight: 800;
+        color: var(--red-soft);
+        font-variant-numeric: tabular-nums;
+      }
+
+      .card-bar { /* Garis aksen tipis di bagian bawah kartu */
+        margin-top: 14px;
+        width: 100%;
+        height: 5px;
+        border-radius: 999px;
+        background: rgba(148, 163, 184, 0.14);
+        overflow: hidden;
+      }
+
+      .card-bar-fill { /* Isi garis aksen */
+        width: 100%;
+        height: 100%;
+        background: var(--emerald-deep);
+        opacity: 0.85;
+      }
+
+      .theme-pembangunan .card-bar-fill { /* Warna bar Dana Pembangunan */
+        background: var(--blue);
+      }
+
+      .theme-sosial .card-bar-fill { /* Warna bar Dana Sosial */
+        background: var(--amber);
+      }
+
+      .saldo-notice { /* Kotak info kosong atau error */
+        grid-column: 1 / -1;
+        background: var(--card-bg);
+        border: 1px solid var(--border-subtle);
+        border-radius: 20px;
+        padding: 32px 20px;
+        text-align: center;
+        font-weight: 700;
+        color: var(--text-secondary);
+      }
+
+      .saldo-footer { /* Footer ringkas senada nuansa gelap */
+        text-align: center;
+        font-size: 0.72rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.12em;
+        color: var(--text-muted);
+      }
+
+      @media (max-width: 900px) { /* Penyesuaian layar lebih sempit */
+        .saldo-grid {
+          grid-template-columns: 1fr;
+        }
+        .header-title {
+          font-size: 2rem;
+        }
       }
     </style> <!-- Menutup blok gaya CSS internal -->
   </head> <!-- Menutup bagian kepala dokumen HTML -->
-  <body class="min-h-screen bg-slate-100 text-slate-900 antialiased overflow-x-hidden"> <!-- Membuka body dengan tinggi minimal penuh layar, latar abu muda, dan mencegah scroll horizontal -->
+  <body> <!-- Membuka isi halaman -->
+    <div id="saldo-bg" class="saldo-bg"></div> <!-- Lapisan latar belakang gelap -->
 
-    <!-- LAYER BACKGROUND DEKORATIF FULL SCREEN --> <!-- Komentar penanda lapisan latar belakang dekoratif -->
-    <div class="fixed inset-0 z-0 bg-slate-100 pointer-events-none select-none"> <!-- Kontainer latar belakang tetap penuh layar tanpa menghalangi klik atau seleksi teks -->
-      <div class="w-full h-full opacity-60" style="background-image: url('./img/masjid-bg.png'); background-position: center; background-repeat: repeat; background-size: cover;"></div> <!-- Elemen pola latar belakang masjid dari folder img -->
-    </div> <!-- Menutup lapisan latar belakang dekoratif -->
+    <div class="saldo-container"> <!-- Kontainer utama -->
+      <div class="header-row"> <!-- Baris header identitas masjid & tanggal -->
+        <div>
+          <span class="header-badge">Sistem Informasi Kas DKM</span>
+          <h1 class="header-title">Assalamu'alaikum</h1>
+          <p class="header-subtitle">Manajemen Keuangan Masjid Al-Iman Perumahan Permata Wisata</p>
+          <p class="header-address">Cimuning, Mustika Jaya, Kota Bekasi, Jawa Barat 17157</p>
+        </div>
 
-    <div class="relative z-10 max-w-7xl mx-auto min-h-screen flex flex-col justify-between py-7 px-5 sm:px-8 space-y-6"> <!-- Kontainer utama di atas background dengan tata letak vertikal terdistribusi -->
+        <div class="date-card"> <!-- Kartu tanggal Masehi & Hijriah -->
+          <div class="date-icon-box" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/></svg>
+          </div>
+          <div>
+            <p id="tv-hari" class="date-day">-</p>
+            <p id="tv-masehi" class="date-masehi">-</p>
+            <p id="tv-hijriah" class="date-hijriah">-</p>
+          </div>
+        </div>
+      </div>
 
-      <!-- HEADER MASJID & TANGGAL (TANPA MENU) --> <!-- Komentar penanda bagian header tanpa menu navigasi -->
-      <div class="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-5"> <!-- Baris header berisi identitas masjid di kiri dan tanggal di kanan -->
-        <div class="text-center lg:text-left w-full lg:w-auto"> <!-- Blok informasi nama dan alamat masjid -->
-          <span class="inline-flex items-center gap-2 bg-white/95 text-emerald-700 border border-emerald-200/70 px-3.5 py-1 rounded-full text-[11px] font-black uppercase tracking-widest shadow-sm mb-2.5"> <!-- Badge label sistem informasi kas DKM -->
-            <i class="fas fa-mosque text-emerald-600"></i> Sistem Informasi Kas DKM <!-- Ikon masjid dan teks badge -->
-          </span> <!-- Menutup badge label -->
-          <h1 class="text-3xl sm:text-5xl font-black text-slate-900 tracking-tighter leading-none"> <!-- Judul salam utama berukuran besar -->
-            Assalamu'alaikum <!-- Teks salam pembuka -->
-          </h1> <!-- Menutup judul utama -->
-          <p class="text-emerald-700 font-extrabold uppercase tracking-[0.18em] text-xs sm:text-sm mt-2"> <!-- Paragraf nama lengkap masjid -->
-            <i class="fas fa-building text-emerald-600"></i> Manajemen Keuangan Masjid Al-Iman Perumahan Permata Wisata <!-- Ikon gedung dan nama masjid -->
-          </p> <!-- Menutup paragraf nama masjid -->
-          <p class="text-slate-600 font-semibold text-xs mt-1"> <!-- Paragraf alamat lokasi masjid -->
-            <i class="fas fa-map-marker-alt text-emerald-600"></i> Cimuning, Mustika Jaya, Kota Bekasi, Jawa Barat 17157 <!-- Ikon lokasi dan alamat lengkap -->
-          </p> <!-- Menutup paragraf alamat -->
-        </div> <!-- Menutup blok informasi masjid -->
+      <div id="saldo-grid" class="saldo-grid"></div> <!-- Grid 3 kartu saldo kas -->
 
-        <div class="bg-white/95 px-5 py-4 rounded-3xl border border-slate-200/70 shadow-lg flex items-center gap-4 w-full lg:w-auto min-w-[300px]"> <!-- Kartu tampilan hari, tanggal Masehi, dan tanggal Hijriah -->
-          <div class="w-12 h-12 bg-emerald-50 text-emerald-600 rounded-2xl flex items-center justify-center text-lg border border-emerald-100 shrink-0"> <!-- Kotak ikon kalender -->
-            <i class="fas fa-calendar-day"></i> <!-- Ikon kalender harian -->
-          </div> <!-- Menutup kotak ikon kalender -->
-          <div> <!-- Blok teks tanggal -->
-            <p id="tv-hari" class="text-[11px] font-black text-slate-400 uppercase tracking-widest">-</p> <!-- Placeholder nama hari yang diisi oleh JavaScript -->
-            <p id="tv-masehi" class="text-lg font-black text-slate-800 tracking-tight leading-snug">-</p> <!-- Placeholder tanggal Masehi yang diisi oleh JavaScript -->
-            <p id="tv-hijriah" class="text-xs font-bold text-emerald-700 italic mt-0.5">-</p> <!-- Placeholder tanggal Hijriah yang diisi oleh JavaScript -->
-          </div> <!-- Menutup blok teks tanggal -->
-        </div> <!-- Menutup kartu tanggal -->
-      </div> <!-- Menutup baris header -->
-
-      <!-- HANYA 3 CARD SALDO KAS --> <!-- Komentar penanda wadah 3 kartu saldo kas -->
-      <div id="saldo-grid" class="grid grid-cols-1 md:grid-cols-3 gap-6 my-auto py-4"></div> <!-- Grid 3 kolom tempat JavaScript merender kartu Kas Umum, Dana Pembangunan, dan Dana Sosial -->
-
-      <!-- FOOTER RINGKAS --> <!-- Komentar penanda bagian footer -->
-      <div class="text-center text-[11px] font-bold text-slate-500 uppercase tracking-widest"> <!-- Baris catatan kaki ringkas -->
-        Transparansi Saldo Kas Masjid Al-Iman • Kembali ke Jadwal Otomatis Tiap 15 Detik <!-- Teks keterangan transparansi dan durasi tampilan saldo -->
-      </div> <!-- Menutup baris catatan kaki -->
-    </div> <!-- Menutup kontainer utama -->
+      <div class="saldo-footer"> <!-- Footer ringkas -->
+        Transparansi Saldo Kas Masjid Al-Iman • Kembali ke Jadwal Otomatis Tiap 15 Detik
+      </div>
+    </div>
 
     <script> // Membuka blok skrip JavaScript internal
       const NEXT_PAGE_AFTER_SALDO_URL = "./jam-masjid.html"; // Lanjut ke jam-masjid.html setelah saldo tampil 15 detik
       const SALDO_DISPLAY_DURATION_MS = 15000; // Durasi tampilan saldo dalam milidetik (15 detik)
       const FETCH_TIMEOUT_MS = 4500; // Batas waktu tunggu fetch CSV agar tidak menggantung lama
       const SALDO_CACHE_KEY = "saldo_kas_rows_cache_v1"; // Kunci cache lokal untuk mempercepat render awal
-      const HIJRI_DAY_OFFSET = -1; // Koreksi selisih 1 hari agar 10 Desember 2026 tampil sebagai 1 Rajab 1448 H
+      const HIJRI_DAY_OFFSET = -1; // Koreksi selisih 1 hari agar tanggal Hijriah selaras dengan patokan aplikasi
 
-      function formatRupiah(num) { // Fungsi untuk memformat angka numerik menjadi format Rupiah Indonesia
-        const n = Number(num) || 0; // Mengonversi input menjadi angka dan fallback ke 0 jika tidak valid
-        return `${n < 0 ? "-" : ""}Rp ${Math.abs(n).toLocaleString("id-ID")}`; // Mengembalikan string berawalan - (jika negatif), "Rp ", dan pemisah ribuan titik
-      } // Menutup fungsi formatRupiah
+      function formatRupiah(num) { // Format angka ke Rupiah Indonesia
+        const n = Number(num) || 0;
+        return `${n < 0 ? "-" : ""}Rp ${Math.abs(n).toLocaleString("id-ID")}`;
+      }
 
-      function getHijriahDate(dateObj = new Date(), dayOffset = HIJRI_DAY_OFFSET) { // Fungsi konversi tanggal Masehi ke kalender Hijriah dengan offset hari
-        const adjustedDate = new Date(dateObj.getFullYear(), dateObj.getMonth(), dateObj.getDate() + dayOffset); // Menggeser tanggal Masehi sesuai HIJRI_DAY_OFFSET
-        const y = adjustedDate.getFullYear(); // Mengambil tahun Masehi 4 digit
-        const m = adjustedDate.getMonth() + 1; // Mengambil bulan Masehi (1 sampai 12)
-        const d = adjustedDate.getDate(); // Mengambil tanggal Masehi (1 sampai 31)
+      (function resolveBackgroundImage() { // Pilih file background yang tersedia di folder ./img/
+        const candidates = [
+          "./img/bg-masjid.jpg",
+          "./img/bg-masjid.png",
+          "./img/masjid-bg.png",
+          "./img/mosque1.png"
+        ];
+        const bgEl = document.getElementById("saldo-bg");
+        if (!bgEl) return;
 
-        let jd; // Variabel penampung Julian Day Number
-        if (y > 1582 || (y === 1582 && m > 10) || (y === 1582 && m === 10 && d > 14)) { // Cek apakah tanggal menggunakan kalender Gregorian
-          jd = // Rumus Julian Day Number untuk kalender Gregorian
+        function tryNext(idx) {
+          if (idx >= candidates.length) return;
+          const probe = new Image();
+          probe.onload = () => {
+            bgEl.style.setProperty("--bg-img", `url("${candidates[idx]}")`);
+          };
+          probe.onerror = () => tryNext(idx + 1);
+          probe.src = `${candidates[idx]}?v=${Date.now()}`;
+        }
+
+        tryNext(0);
+      })();
+
+      function getHijriahDate(dateObj = new Date(), dayOffset = HIJRI_DAY_OFFSET) { // Konversi tanggal Masehi ke Hijriah dengan offset hari
+        const adjustedDate = new Date(dateObj.getFullYear(), dateObj.getMonth(), dateObj.getDate() + dayOffset);
+        const y = adjustedDate.getFullYear();
+        const m = adjustedDate.getMonth() + 1;
+        const d = adjustedDate.getDate();
+
+        let jd;
+        if (y > 1582 || (y === 1582 && m > 10) || (y === 1582 && m === 10 && d > 14)) {
+          jd =
             Math.floor((1461 * (y + 4800 + Math.floor((m - 14) / 12))) / 4) +
             Math.floor((367 * (m - 2 - 12 * Math.floor((m - 14) / 12))) / 12) -
             Math.floor((3 * Math.floor((y + 4900 + Math.floor((m - 14) / 12)) / 100)) / 4) +
             d -
             32075;
-        } else { // Jika tanggal menggunakan kalender Julian lama
-          jd = // Rumus Julian Day Number untuk kalender Julian
+        } else {
+          jd =
             367 * y -
             Math.floor((7 * (y + 5001 + Math.floor((m - 9) / 7))) / 4) +
             Math.floor((275 * m) / 9) +
             d +
             1729777;
-        } // Menutup percabangan kalender
+        }
 
-        let l = jd - 1948440 + 10632; // Menyesuaikan Julian Day Number dengan titik awal epoch Hijriah
-        const n = Math.floor((l - 1) / 10631); // Menghitung jumlah siklus 30 tahun Hijriah
-        l = l - 10631 * n + 354; // Menghitung sisa hari dalam siklus 30 tahun
-        const z = // Menghitung faktor tahun kabisat dalam kalender Hijriah
+        let l = jd - 1948440 + 10632;
+        const n = Math.floor((l - 1) / 10631);
+        l = l - 10631 * n + 354;
+        const z =
           Math.floor((10985 - l) / 5316) * Math.floor((50 * l) / 17719) +
           Math.floor(l / 5670) * Math.floor((43 * l) / 15238);
-        l = // Menghitung sisa hari pada tahun Hijriah berjalan
+        l =
           l -
           Math.floor((30 - z) / 15) * Math.floor((17719 * z) / 50) -
           Math.floor(z / 16) * Math.floor((15238 * z) / 43) +
           29;
 
-        const mHijri = Math.floor((24 * l) / 709); // Menghitung nomor bulan Hijriah (1 sampai 12)
-        const dHijri = l - Math.floor((709 * mHijri) / 24); // Menghitung tanggal Hijriah dalam bulan tersebut
-        const yHijri = 30 * n + z - 30; // Menghitung tahun Hijriah
+        const mHijri = Math.floor((24 * l) / 709);
+        const dHijri = l - Math.floor((709 * mHijri) / 24);
+        const yHijri = 30 * n + z - 30;
 
-        const bulanHijri = [ // Daftar nama bulan dalam kalender Hijriah
-          "", // Indeks 0 dikosongkan agar nomor bulan 1-12 sesuai
-          "Muharram", // Bulan ke-1
-          "Safar", // Bulan ke-2
-          "Rabi'ul Awal", // Bulan ke-3
-          "Rabi'ul Akhir", // Bulan ke-4
-          "Jumadil Ula", // Bulan ke-5
-          "Jumadil Tsani", // Bulan ke-6 (diseragamkan dengan penamaan di aplikasi)
-          "Rajab", // Bulan ke-7
-          "Sya'ban", // Bulan ke-8
-          "Ramadhan", // Bulan ke-9
-          "Syawal", // Bulan ke-10
-          "Dzulqa'dah", // Bulan ke-11
-          "Dzulhijjah", // Bulan ke-12
-        ]; // Menutup array bulanHijri
+        const bulanHijri = [
+          "",
+          "Muharram",
+          "Safar",
+          "Rabi'ul Awal",
+          "Rabi'ul Akhir",
+          "Jumadil Ula",
+          "Jumadil Tsani",
+          "Rajab",
+          "Sya'ban",
+          "Ramadhan",
+          "Syawal",
+          "Dzulqa'dah",
+          "Dzulhijjah",
+        ];
 
-        return `${dHijri} ${bulanHijri[mHijri] || ""} ${yHijri} H`; // Menggabungkan tanggal, nama bulan Hijriah, dan akhiran H
-      } // Menutup fungsi getHijriahDate
+        return `${dHijri} ${bulanHijri[mHijri] || ""} ${yHijri} H`;
+      }
 
-      function renderTanggal() { // Fungsi untuk menampilkan hari, tanggal Masehi, dan tanggal Hijriah ke layar
-        const now = new Date(); // Mengambil waktu/tanggal saat ini dari perangkat
-        document.getElementById("tv-hari").textContent = now.toLocaleDateString("id-ID", { weekday: "long" }); // Menampilkan nama hari dalam Bahasa Indonesia
-        document.getElementById("tv-masehi").textContent = now.toLocaleDateString("id-ID", { // Menampilkan tanggal Masehi lengkap
-          day: "numeric", // Tanggal angka tanpa nol depan
-          month: "long", // Nama bulan lengkap dalam Bahasa Indonesia
-          year: "numeric", // Tahun 4 digit
-        }); // Menutup opsi format tanggal Masehi
-        document.getElementById("tv-hijriah").innerHTML = // Menampilkan ikon bulan sabit dan tanggal Hijriah
-          `<i class="fas fa-moon text-[11px] text-emerald-500"></i> ${getHijriahDate(now)}`;
-      } // Menutup fungsi renderTanggal
+      function renderTanggal() { // Menampilkan hari, tanggal Masehi, dan tanggal Hijriah
+        const now = new Date();
+        document.getElementById("tv-hari").textContent = now.toLocaleDateString("id-ID", { weekday: "long" });
+        document.getElementById("tv-masehi").textContent = now.toLocaleDateString("id-ID", {
+          day: "numeric",
+          month: "long",
+          year: "numeric",
+        });
+        document.getElementById("tv-hijriah").textContent = getHijriahDate(now);
+      }
 
-      function parseCSV(text) { // Mengubah teks mentah CSV menjadi array objek per baris data
-        const lines = String(text || "") // Memulai proses pemecahan teks CSV secara aman
-          .trim() // Menghapus spasi atau baris kosong di awal dan akhir teks
-          .split(/\r?\n/) // Memecah teks menjadi array per baris (mendukung CRLF dan LF)
-          .map((line) => line.trim()) // Menghapus spasi berlebih di ujung tiap baris
-          .filter(Boolean); // Membuang baris kosong
-        if (lines.length < 2) return []; // Jika hanya ada header atau kosong, kembalikan array kosong
+      function parseCSV(text) { // Mengubah teks CSV menjadi array objek per baris data
+        const lines = String(text || "")
+          .trim()
+          .split(/\r?\n/)
+          .map((line) => line.trim())
+          .filter(Boolean);
+        if (lines.length < 2) return [];
 
-        const headers = lines[0].replace(/^\uFEFF/, "").split(",").map((h) => h.trim()); // Mengambil header baris pertama dan bersihkan BOM
-        return lines.slice(1).map((line) => { // Memproses baris data mulai dari baris kedua
-          const cols = line.split(",").map((c) => c.trim()); // Memecah nilai tiap kolom berdasarkan koma
-          const obj = {}; // Membuat objek kosong untuk satu baris data
-          headers.forEach((h, i) => { // Memetakan setiap header ke nilai kolom pada indeks yang sama
-            obj[h] = cols[i] ?? ""; // Menyimpan nilai kolom atau string kosong jika undefined
-          }); // Menutup loop pemetaan kolom
-          return obj; // Mengembalikan objek baris
-        }); // Menutup loop baris data
-      } // Menutup fungsi parseCSV
+        const headers = lines[0].replace(/^\uFEFF/, "").split(",").map((h) => h.trim());
+        return lines.slice(1).map((line) => {
+          const cols = line.split(",").map((c) => c.trim());
+          const obj = {};
+          headers.forEach((h, i) => {
+            obj[h] = cols[i] ?? "";
+          });
+          return obj;
+        });
+      }
 
-      function getTheme(kode) { // Fungsi menentukan warna dan ikon kartu berdasarkan kode buku kas
-        const key = (kode || "umum").toLowerCase(); // Menormalkan kode ke huruf kecil dengan default 'umum'
-        if (key === "pembangunan") { // Jika kode buku kas adalah pembangunan
+      function getTheme(kode) { // Menentukan tema warna & ikon SVG berdasarkan kode buku kas
+        const key = (kode || "umum").toLowerCase();
+        if (key === "pembangunan") {
           return {
-            icon: "fa-tools",
-            accentBg: "bg-blue-50",
-            accentText: "text-blue-600",
-            border: "border-blue-100",
-            bar: "bg-blue-500",
+            cardClass: "theme-pembangunan",
+            svg: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>`,
           };
         }
-        if (key === "sosial") { // Jika kode buku kas adalah sosial
+        if (key === "sosial") {
           return {
-            icon: "fa-hand-holding-heart",
-            accentBg: "bg-amber-50",
-            accentText: "text-amber-600",
-            border: "border-amber-100",
-            bar: "bg-amber-500",
+            cardClass: "theme-sosial",
+            svg: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>`,
           };
         }
-        return { // Tema default untuk Kas Umum
-          icon: "fa-wallet",
-          accentBg: "bg-emerald-50",
-          accentText: "text-emerald-600",
-          border: "border-emerald-100",
-          bar: "bg-emerald-500",
+        return {
+          cardClass: "theme-umum",
+          svg: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></svg>`,
         };
-      } // Menutup fungsi getTheme
+      }
 
-      function renderSaldoCards(rows) { // Merender maksimal 3 kartu saldo ke dalam #saldo-grid
-        const grid = document.getElementById("saldo-grid"); // Mengambil elemen kontainer grid kartu saldo
-        if (!grid) return; // Keluar jika kontainer tidak ada
+      function renderSaldoCards(rows) { // Merender maksimal 3 kartu saldo ke #saldo-grid
+        const grid = document.getElementById("saldo-grid");
+        if (!grid) return;
 
-        const list = (Array.isArray(rows) ? rows : []).slice(0, 3); // Batasi maksimal 3 kartu saldo
-        if (!list.length) { // Jika tidak ada baris data saldo
-          grid.innerHTML = `<div class="col-span-3 text-center py-10 bg-white/95 rounded-3xl border border-slate-200/70 text-slate-500 font-bold">Data saldo belum tersedia di saldo-kas.csv</div>`;
+        const list = (Array.isArray(rows) ? rows : []).slice(0, 3);
+        if (!list.length) {
+          grid.innerHTML = `<div class="saldo-notice">Data saldo belum tersedia di saldo-kas.csv</div>`;
           return;
         }
 
         grid.innerHTML = list
-          .map((r) => { // Mengubah tiap baris data menjadi markup HTML kartu
-            const masuk = Number(r.pemasukan) || 0; // Mengambil nominal pemasukan sebagai angka
-            const keluar = Number(r.pengeluaran) || 0; // Mengambil nominal pengeluaran sebagai angka
-            const saldo = masuk - keluar; // Menghitung saldo bersih (pemasukan dikurangi pengeluaran)
-            const theme = getTheme(r.kode); // Mengambil tema visual sesuai kode buku kas
+          .map((r) => {
+            const masuk = Number(r.pemasukan) || 0;
+            const keluar = Number(r.pengeluaran) || 0;
+            const saldo = masuk - keluar;
+            const theme = getTheme(r.kode);
 
             return `
-              <div class="bg-white/95 rounded-3xl p-6 sm:p-7 border border-slate-200/70 shadow-lg flex flex-col justify-between"> <!-- Kartu putih bersih untuk satu tipe kas -->
-                <div> <!-- Bagian atas kartu: judul kas dan nominal saldo saat ini -->
-                  <div class="flex items-center gap-3.5 mb-5"> <!-- Baris ikon dan judul/subjudul buku kas -->
-                    <div class="w-12 h-12 rounded-2xl ${theme.accentBg} ${theme.accentText} border ${theme.border} flex items-center justify-center text-lg shrink-0"> <!-- Kotak ikon buku kas -->
-                      <i class="fas ${theme.icon}"></i> <!-- Ikon spesifik buku kas -->
-                    </div> <!-- Menutup kotak ikon -->
-                    <div> <!-- Blok judul dan subjudul -->
-                      <h2 class="text-lg font-black text-slate-800 tracking-tight leading-tight">${r.judul || "-"}</h2> <!-- Nama buku kas -->
-                      <p class="text-xs font-semibold text-slate-400">${r.subjudul || ""}</p> <!-- Keterangan singkat buku kas -->
-                    </div> <!-- Menutup blok judul dan subjudul -->
-                  </div> <!-- Menutup baris ikon dan judul -->
+              <div class="saldo-card ${theme.cardClass}">
+                <div>
+                  <div class="card-top-row">
+                    <div class="card-icon" aria-hidden="true">${theme.svg}</div>
+                    <div>
+                      <h2 class="card-title">${r.judul || "-"}</h2>
+                      <p class="card-subtitle">${r.subjudul || ""}</p>
+                    </div>
+                  </div>
 
-                  <p class="text-[11px] font-black text-slate-400 uppercase tracking-widest mb-1">Saldo Saat Ini</p> <!-- Label saldo saat ini -->
-                  <p class="text-3xl sm:text-4xl font-black text-slate-900 tracking-tight mb-5"> <!-- Nominal saldo bersih terformat Rupiah -->
-                    ${formatRupiah(saldo)} <!-- Nilai saldo hasil perhitungan -->
-                  </p> <!-- Menutup nominal saldo -->
-                </div> <!-- Menutup bagian atas kartu -->
+                  <p class="saldo-caption">Saldo Saat Ini</p>
+                  <p class="saldo-value">${formatRupiah(saldo)}</p>
+                </div>
 
-                <div> <!-- Bagian bawah kartu: rincian pemasukan, pengeluaran, dan garis aksen -->
-                  <div class="grid grid-cols-2 gap-3 pt-4 border-t border-slate-100 text-xs sm:text-sm"> <!-- Grid 2 kolom untuk pemasukan dan pengeluaran -->
-                    <div> <!-- Kolom pemasukan -->
-                      <span class="text-[10px] font-bold text-slate-400 uppercase block">Pemasukan</span> <!-- Label pemasukan -->
-                      <span class="font-extrabold text-emerald-600">+ ${formatRupiah(masuk)}</span> <!-- Nominal pemasukan berwarna hijau -->
-                    </div> <!-- Menutup kolom pemasukan -->
-                    <div class="text-right"> <!-- Kolom pengeluaran rata kanan -->
-                      <span class="text-[10px] font-bold text-slate-400 uppercase block">Pengeluaran</span> <!-- Label pengeluaran -->
-                      <span class="font-extrabold text-red-500">- ${formatRupiah(keluar)}</span> <!-- Nominal pengeluaran berwarna merah -->
-                    </div> <!-- Menutup kolom pengeluaran -->
-                  </div> <!-- Menutup grid pemasukan & pengeluaran -->
+                <div>
+                  <div class="card-flow">
+                    <div>
+                      <span class="flow-label">Pemasukan</span>
+                      <span class="flow-in">+ ${formatRupiah(masuk)}</span>
+                    </div>
+                    <div class="flow-right">
+                      <span class="flow-label">Pengeluaran</span>
+                      <span class="flow-out">- ${formatRupiah(keluar)}</span>
+                    </div>
+                  </div>
 
-                  <div class="mt-4 w-full h-1.5 bg-slate-100 rounded-full overflow-hidden"> <!-- Bilah indikator warna tipis di bagian bawah kartu -->
-                    <div class="w-full h-full ${theme.bar} opacity-80"></div> <!-- Warna aksen bilah sesuai tipe kas -->
-                  </div> <!-- Menutup bilah indikator -->
-                </div> <!-- Menutup bagian bawah kartu -->
-              </div> <!-- Menutup kartu buku kas -->
+                  <div class="card-bar">
+                    <div class="card-bar-fill"></div>
+                  </div>
+                </div>
+              </div>
             `;
           })
           .join("");
-      } // Menutup fungsi renderSaldoCards
+      }
 
-      async function loadSaldo() { // Fungsi asinkron untuk merender cache instan lalu memperbarui dari saldo-kas.csv
-        renderTanggal(); // Memperbarui tampilan tanggal Masehi dan Hijriah
-        const grid = document.getElementById("saldo-grid"); // Mengambil elemen kontainer grid kartu saldo
+      async function loadSaldo() { // Render cache lokal instan lalu perbarui dari saldo-kas.csv
+        renderTanggal();
+        const grid = document.getElementById("saldo-grid");
 
-        let hasRenderedCache = false; // Penanda apakah kartu sudah sempat dirender dari cache lokal
-        try { // Baca cache lokal agar tampilan langsung muncul tanpa menunggu jaringan
+        let hasRenderedCache = false;
+        try {
           const cachedRaw = localStorage.getItem(SALDO_CACHE_KEY);
           if (cachedRaw) {
             const cachedRows = JSON.parse(cachedRaw);
@@ -276,36 +586,36 @@
             }
           }
         } catch (err) {
-          // Abaikan jika localStorage tidak tersedia atau gagal dibaca
+          // Abaikan jika localStorage tidak tersedia
         }
 
-        try { // Blok percobaan mengambil dan memproses file CSV
-          const fetchOptions = { cache: "no-store" }; // Hindari cache respons lama
-          if (typeof AbortSignal !== "undefined" && typeof AbortSignal.timeout === "function") { // Batas waktu agar tidak menggantung lama
+        try {
+          const fetchOptions = { cache: "no-store" };
+          if (typeof AbortSignal !== "undefined" && typeof AbortSignal.timeout === "function") {
             fetchOptions.signal = AbortSignal.timeout(FETCH_TIMEOUT_MS);
           }
 
-          const res = await fetch(`./saldo-kas.csv?t=${Date.now()}`, fetchOptions); // Mengambil saldo-kas.csv dengan cache-buster timestamp
-          if (!res.ok) throw new Error("Gagal memuat saldo-kas.csv"); // Melempar error jika status HTTP tidak sukses
-          const text = await res.text(); // Membaca isi respons sebagai teks
-          const rows = parseCSV(text).slice(0, 3); // Mengurai CSV menjadi array objek dan membatasi maksimal 3 kartu saldo
+          const res = await fetch(`./saldo-kas.csv?t=${Date.now()}`, fetchOptions);
+          if (!res.ok) throw new Error("Gagal memuat saldo-kas.csv");
+          const text = await res.text();
+          const rows = parseCSV(text).slice(0, 3);
 
-          try { // Simpan hasil terbaru ke localStorage untuk pemuatan berikutnya
+          try {
             localStorage.setItem(SALDO_CACHE_KEY, JSON.stringify(rows));
           } catch (err) {
             // Abaikan jika gagal menyimpan cache
           }
 
-          renderSaldoCards(rows); // Render kartu dengan data terbaru dari CSV
-        } catch (err) { // Menangkap error jika fetch atau parsing CSV gagal
-          if (!hasRenderedCache && grid) { // Hanya tampilkan pesan error jika belum ada data cache yang tampil
-            grid.innerHTML = `<div class="col-span-3 text-center py-10 bg-white/95 rounded-3xl border border-red-200 text-red-600 font-bold">Gagal memuat saldo-kas.csv</div>`;
+          renderSaldoCards(rows);
+        } catch (err) {
+          if (!hasRenderedCache && grid) {
+            grid.innerHTML = `<div class="saldo-notice">Gagal memuat saldo-kas.csv</div>`;
           }
-        } // Menutup blok catch
-      } // Menutup fungsi loadSaldo
+        }
+      }
 
-      loadSaldo(); // Menjalankan loadSaldo segera saat halaman dibuka
-      setTimeout(() => { // Jadwalkan perpindahan otomatis ke halaman berikutnya setelah durasi tampil selesai
+      loadSaldo();
+      setTimeout(() => {
         window.location.href = `${NEXT_PAGE_AFTER_SALDO_URL}?v=${Date.now()}`;
       }, SALDO_DISPLAY_DURATION_MS);
     </script> <!-- Menutup blok skrip JavaScript -->
