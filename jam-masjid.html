@@ -1,4 +1,4 @@
-<!DOCTYPE html> <!-- Mendefinisikan tipe dokumen HTML5 -->
+<!DOCTYPE html> <!-- Mendefinisikan dokumen HTML5 -->
 <html lang="id"> <!-- Menetapkan bahasa halaman sebagai Bahasa Indonesia -->
 <head> <!-- Bagian kepala dokumen untuk metadata, judul, dan gaya CSS -->
   <meta charset="UTF-8" /> <!-- Mengatur encoding karakter UTF-8 agar huruf dan simbol tampil benar -->
@@ -527,6 +527,10 @@
     let preAdzanBeepInterval = null; // Menyimpan referensi interval beep 10 detik awal
     let wakeLockSentinel = null; // Menyimpan referensi Screen Wake Lock agar layar TV tidak mati
 
+    function isFriday() { // Mengecek apakah hari ini adalah hari Jum'at (getDay() === 5)
+      return new Date().getDay() === 5;
+    }
+
     async function requestScreenWakeLock() { // Meminta izin menjaga layar tetap menyala
       try { // Blok aman jika browser tidak mendukung Wake Lock
         if (!("wakeLock" in navigator) || typeof navigator.wakeLock.request !== "function") { // Cek dukungan API Wake Lock
@@ -550,7 +554,8 @@
       }
     });
 
-    function playFallbackBeep(frequency = 660, duration = 0.1) { // Nada cadangan Web Audio API (samakan frekuensi/durasi dengan iqomah.html)
+    function playFallbackBeep(frequency = 660, duration = 0.1) { // Nada cadangan Web Audio API (non-Jum'at)
+      if (isFriday()) return; // Hilangkan bunyi cadangan khusus pada hari Jum'at
       try { // Blok aman agar tidak error saat audio diblokir browser
         const AudioCtx = window.AudioContext || window.webkitAudioContext; // Ambil konstruktor AudioContext
         if (!AudioCtx) return; // Keluar jika tidak tersedia
@@ -574,10 +579,11 @@
       }
     }
 
-    function playSingleTickSound() { // Memainkan satu kali bunyi beep.wav seperti pola di iqomah.html
+    function playSingleTickSound() { // Memainkan satu kali bunyi beep.wav (non-Jum'at)
+      if (isFriday()) return; // Hilangkan bunyi beep khusus pada hari Jum'at
       const audioEl = document.getElementById("snd-reminder"); // Ambil elemen audio beep.wav
       if (!audioEl) { // Jika elemen tidak ditemukan
-        playFallbackBeep(660, 0.1); // Pakai nada cadangan 660 Hz (0.1 detik) seperti iqomah.html
+        playFallbackBeep(660, 0.1); // Pakai nada cadangan 660 Hz (0.1 detik)
         return; // Keluar
       }
       try { // Coba putar file audio
@@ -598,16 +604,17 @@
       }
     }
 
-    function playReminderBeep(secondsCount = PRE_ADZAN_BEEP_SECONDS, gapMs = 1000) { // Membunyikan beep hanya selama 10 detik awal
+    function playReminderBeep(secondsCount = PRE_ADZAN_BEEP_SECONDS, gapMs = 1000) { // Membunyikan beep hanya selama 10 detik awal (non-Jum'at)
       stopPreAdzanBeep10Sec(); // Pastikan tidak ada interval ganda yang menumpuk
+      if (isFriday()) return; // Hilangkan bunyi beep sebelum adzan khusus pada hari Jum'at
 
       let ticksPlayed = 0; // Penghitung jumlah detik beep yang sudah diputar
       playSingleTickSound(); // Bunyi detik ke-1 (awal)
       ticksPlayed = 1; // Catat sudah 1 detik terbunyi
 
       preAdzanBeepInterval = setInterval(() => { // Jalankan tiap 1 detik
-        if (ticksPlayed >= secondsCount) { // Jika sudah mencapai 10 detik
-          stopPreAdzanBeep10Sec(); // Hentikan bunyi agar tidak berlanjut ke detik ke-11 dst.
+        if (ticksPlayed >= secondsCount || isFriday()) { // Hentikan jika sudah mencapai batas atau hari Jum'at
+          stopPreAdzanBeep10Sec(); // Hentikan bunyi
           return; // Keluar dari callback interval
         }
         playSingleTickSound(); // Bunyikan beep pada detik berikutnya
@@ -615,7 +622,8 @@
       }, gapMs); // Interval 1000 ms (1 detik)
     }
 
-    function playWaitDoneBeep() { // Memutar audio penanda saat hitung mundur menjelang adzan selesai
+    function playWaitDoneBeep() { // Memutar audio penanda saat hitung mundur menjelang adzan selesai (non-Jum'at)
+      if (isFriday()) return; // Hilangkan bunyi selesai hitung mundur adzan khusus pada hari Jum'at
       const audioEl = document.getElementById("snd-wait-done"); // Ambil elemen audio beep4.mp3
       if (!audioEl) { // Jika tidak ditemukan
         playFallbackBeep(880, 1.5); // Pakai nada cadangan 880 Hz (1.5 detik)
@@ -656,65 +664,65 @@
       tryNext(0); // Mulai dari indeks 0
     })();
 
-    const HIJRI_DAY_OFFSET = -1; // Samakan nilai offset hari Hijriah dengan yang dipakai di saldo.html (misal: 0, -1, atau +1)
+    const HIJRI_DAY_OFFSET = -1; // Samakan nilai offset hari Hijriah dengan yang dipakai di saldo.html
 
-function getHijriDate(dateObj = new Date(), dayOffset = HIJRI_DAY_OFFSET) { // Fungsi konversi Masehi ke Hijriah sesuai saldo.html
-  const adjustedDate = new Date(dateObj.getFullYear(), dateObj.getMonth(), dateObj.getDate() + dayOffset); // Geser tanggal sesuai offset hari
-  const y = adjustedDate.getFullYear(); // Tahun Masehi 4 digit
-  const m = adjustedDate.getMonth() + 1; // Bulan Masehi (1-12)
-  const d = adjustedDate.getDate(); // Tanggal Masehi (1-31)
+    function getHijriDate(dateObj = new Date(), dayOffset = HIJRI_DAY_OFFSET) { // Fungsi konversi Masehi ke Hijriah sesuai saldo.html
+      const adjustedDate = new Date(dateObj.getFullYear(), dateObj.getMonth(), dateObj.getDate() + dayOffset); // Geser tanggal sesuai offset hari
+      const y = adjustedDate.getFullYear(); // Tahun Masehi 4 digit
+      const m = adjustedDate.getMonth() + 1; // Bulan Masehi (1-12)
+      const d = adjustedDate.getDate(); // Tanggal Masehi (1-31)
 
-  let jd; // Julian Day Number
-  if (y > 1582 || (y === 1582 && m > 10) || (y === 1582 && m === 10 && d > 14)) { // Kalender Gregorian
-    jd =
-      Math.floor((1461 * (y + 4800 + Math.floor((m - 14) / 12))) / 4) +
-      Math.floor((367 * (m - 2 - 12 * Math.floor((m - 14) / 12))) / 12) -
-      Math.floor((3 * Math.floor((y + 4900 + Math.floor((m - 14) / 12)) / 100)) / 4) +
-      d -
-      32075;
-  } else { // Kalender Julian lama
-    jd =
-      367 * y -
-      Math.floor((7 * (y + 5001 + Math.floor((m - 9) / 7))) / 4) +
-      Math.floor((275 * m) / 9) +
-      d +
-      1729777;
-  }
+      let jd; // Julian Day Number
+      if (y > 1582 || (y === 1582 && m > 10) || (y === 1582 && m === 10 && d > 14)) { // Kalender Gregorian
+        jd =
+          Math.floor((1461 * (y + 4800 + Math.floor((m - 14) / 12))) / 4) +
+          Math.floor((367 * (m - 2 - 12 * Math.floor((m - 14) / 12))) / 12) -
+          Math.floor((3 * Math.floor((y + 4900 + Math.floor((m - 14) / 12)) / 100)) / 4) +
+          d -
+          32075;
+      } else { // Kalender Julian lama
+        jd =
+          367 * y -
+          Math.floor((7 * (y + 5001 + Math.floor((m - 9) / 7))) / 4) +
+          Math.floor((275 * m) / 9) +
+          d +
+          1729777;
+      }
 
-  let l = jd - 1948440 + 10632; // Penyesuaian titik awal epoch Hijriah
-  const n = Math.floor((l - 1) / 10631); // Siklus 30 tahun Hijriah
-  l = l - 10631 * n + 354; // Sisa hari dalam siklus
-  const z =
-    Math.floor((10985 - l) / 5316) * Math.floor((50 * l) / 17719) +
-    Math.floor(l / 5670) * Math.floor((43 * l) / 15238); // Faktor tahun kabisat Hijriah
-  l =
-    l -
-    Math.floor((30 - z) / 15) * Math.floor((17719 * z) / 50) -
-    Math.floor(z / 16) * Math.floor((15238 * z) / 43) +
-    29; // Sisa hari pada tahun Hijriah berjalan
+      let l = jd - 1948440 + 10632; // Penyesuaian titik awal epoch Hijriah
+      const n = Math.floor((l - 1) / 10631); // Siklus 30 tahun Hijriah
+      l = l - 10631 * n + 354; // Sisa hari dalam siklus
+      const z =
+        Math.floor((10985 - l) / 5316) * Math.floor((50 * l) / 17719) +
+        Math.floor(l / 5670) * Math.floor((43 * l) / 15238); // Faktor tahun kabisat Hijriah
+      l =
+        l -
+        Math.floor((30 - z) / 15) * Math.floor((17719 * z) / 50) -
+        Math.floor(z / 16) * Math.floor((15238 * z) / 43) +
+        29; // Sisa hari pada tahun Hijriah berjalan
 
-  const mHijri = Math.floor((24 * l) / 709); // Nomor bulan Hijriah (1-12)
-  const dHijri = l - Math.floor((709 * mHijri) / 24); // Tanggal Hijriah
-  const yHijri = 30 * n + z - 30; // Tahun Hijriah
+      const mHijri = Math.floor((24 * l) / 709); // Nomor bulan Hijriah (1-12)
+      const dHijri = l - Math.floor((709 * mHijri) / 24); // Tanggal Hijriah
+      const yHijri = 30 * n + z - 30; // Tahun Hijriah
 
-  const bulanHijri = [ // Daftar nama bulan Hijriah diseragamkan dengan saldo.html
-    "",
-    "Muharram",
-    "Safar",
-    "Rabi'ul Awal",
-    "Rabi'ul Akhir",
-    "Jumadil Ula",
-    "Jumadil Tsani",
-    "Rajab",
-    "Sya'ban",
-    "Ramadhan",
-    "Syawal",
-    "Dzulqa'dah",
-    "Dzulhijjah",
-  ];
+      const bulanHijri = [ // Daftar nama bulan Hijriah diseragamkan dengan saldo.html
+        "",
+        "Muharram",
+        "Safar",
+        "Rabi'ul Awal",
+        "Rabi'ul Akhir",
+        "Jumadil Ula",
+        "Jumadil Tsani",
+        "Rajab",
+        "Sya'ban",
+        "Ramadhan",
+        "Syawal",
+        "Dzulqa'dah",
+        "Dzulhijjah",
+      ];
 
-  return `${dHijri} ${bulanHijri[mHijri] || ""} ${yHijri} H`; // Hasil format tanggal Hijriah
-}
+      return `${dHijri} ${bulanHijri[mHijri] || ""} ${yHijri} H`; // Hasil format tanggal Hijriah
+    }
 
     function updateDateTime() { // Memperbarui jam digital, tanggal Masehi, dan tanggal Hijriah
       const now = new Date(); // Waktu lokal saat ini
@@ -854,13 +862,13 @@ function getHijriDate(dateObj = new Date(), dayOffset = HIJRI_DAY_OFFSET) { // F
           const reminderKey = `${todayKey}-${next}-${leadMins}`; // Kunci unik sesi pengingat sebelum adzan
           if (lastReminderKey !== reminderKey) { // Jika sesi ini belum pernah membunyikan beep
             lastReminderKey = reminderKey; // Tandai sesi sudah dimulai
-            playReminderBeep(PRE_ADZAN_BEEP_SECONDS, 1000); // Bunyikan beep 10 detik awal saja
+            playReminderBeep(PRE_ADZAN_BEEP_SECONDS, 1000); // Bunyikan beep 10 detik awal saja (non-Jum'at)
           }
           if (diffSecsToNext === 1) { // Pada detik terakhir sebelum masuk waktu adzan
             const doneKey = `${todayKey}-${next}-done`; // Kunci unik penanda selesai
             if (lastWaitDoneKey !== doneKey) { // Jika belum diputar
               lastWaitDoneKey = doneKey; // Tandai sudah diputar
-              playWaitDoneBeep(); // Putar bunyi penanda selesai hitung mundur adzan
+              playWaitDoneBeep(); // Putar bunyi penanda selesai hitung mundur adzan (non-Jum'at)
             }
           }
         } else { // Jika di luar rentang waktu sebelum adzan
