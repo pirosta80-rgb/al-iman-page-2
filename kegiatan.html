@@ -1,0 +1,550 @@
+<!DOCTYPE html> <!-- Mendefinisikan dokumen HTML5 -->
+<html lang="id"> <!-- Menetapkan bahasa utama halaman ke Bahasa Indonesia -->
+<head> <!-- Bagian kepala dokumen untuk metadata, judul, dan gaya CSS -->
+  <meta charset="UTF-8" /> <!-- Mengatur encoding karakter UTF-8 -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" /> <!-- Mengatur viewport responsif untuk layar TV -->
+  <title>Kegiatan &amp; Kajian - Masjid Al-Iman</title> <!-- Judul halaman -->
+  <style> /* Awal blok gaya CSS internal senada tampilan Rawatib */
+    :root { /* Variabel warna utama */
+      --bg-base: #071021; /* Warna dasar gelap */
+      --card-bg: rgba(15, 23, 42, 0.80); /* Latar kartu semi-transparan */
+      --bar-bg: rgba(7, 16, 33, 0.86); /* Latar bilah hadist bagian bawah */
+      --border-subtle: rgba(148, 163, 184, 0.25); /* Garis batas tipis */
+      --emerald: #34d399; /* Aksen hijau zamrud */
+      --emerald-deep: #10b981; /* Hijau aksen pekat */
+      --gold: #fbbf24; /* Aksen emas */
+      --text-primary: #f8fafc; /* Warna teks utama */
+      --text-secondary: #cbd5e1; /* Warna teks sekunder */
+      --text-muted: #94a3b8; /* Warna teks redup */
+    }
+
+    * { /* Reset margin, padding, dan box-sizing */
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html, body { /* Gaya dasar root html dan body */
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      color: var(--text-primary);
+      background-color: var(--bg-base);
+    }
+
+    .tv-bg { /* Lapisan latar belakang masjid terang senada slide Rawatib */
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      background-color: var(--bg-base);
+      background-image:
+        radial-gradient(circle at 15% 12%, rgba(16, 185, 129, 0.10), transparent 45%),
+        radial-gradient(circle at 85% 85%, rgba(251, 191, 36, 0.06), transparent 45%),
+        linear-gradient(180deg, rgba(7, 16, 33, 0.22) 0%, rgba(10, 22, 41, 0.38) 100%),
+        var(--bg-img, url("./img/bg-masjid.webp"));
+      background-position: center;
+      background-size: cover;
+      background-repeat: no-repeat;
+    }
+
+    .tv-layout { /* Susunan utama layar TV (konten utama + bilah hadist di bawah) */
+      position: relative;
+      z-index: 1;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .stage-wrap { /* Wadah utama konten tengah */
+      flex: 1;
+      width: 100%;
+      max-width: 1640px;
+      margin: 0 auto;
+      padding: 24px 36px 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 18px;
+      min-height: 0;
+    }
+
+    .top-bar { /* Baris judul ringkas & badge tanggal */
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      flex-shrink: 0;
+    }
+
+    .section-title { /* Kotak judul senada kartu & badge agar tulisan kontras di atas latar terang */
+      display: inline-flex;
+      align-items: center;
+      font-size: 1.55rem;
+      font-weight: 900;
+      letter-spacing: 0.02em;
+      color: var(--text-primary);
+      background: rgba(15, 23, 42, 0.80);
+      border: 1px solid var(--border-subtle);
+      border-left: 4px solid var(--emerald);
+      border-radius: 16px;
+      padding: 8px 18px;
+      backdrop-filter: blur(12px);
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.28);
+    }
+
+    .section-badge { /* Badge keterangan masjid & tanggal */
+      padding: 7px 16px;
+      border-radius: 999px;
+      font-size: 0.92rem;
+      font-weight: 800;
+      color: var(--emerald);
+      background: rgba(15, 23, 42, 0.84);
+      border: 1px solid rgba(52, 211, 153, 0.45);
+      backdrop-filter: blur(10px);
+    }
+
+    .events-grid { /* Grid fleksibel yang menyesuaikan jumlah item */
+      flex: 1;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 20px;
+      align-content: stretch;
+      min-height: 0;
+    }
+
+    .events-grid.single-item { /* Jika hanya ada 1 kegiatan, tampil lebar penuh agar proporsional */
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .events-grid.two-items { /* Jika ada 2 kegiatan, tampil 2 kolom seimbang */
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .event-card { /* Kartu kegiatan senada gaya kartu Rawatib */
+      background: var(--card-bg);
+      border: 1px solid var(--border-subtle);
+      border-top: 4px solid var(--emerald);
+      border-radius: 22px;
+      padding: 24px 30px;
+      backdrop-filter: blur(12px);
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.34);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 16px;
+      height: 100%;
+    }
+
+    .event-header { /* Baris jadwal & jam */
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .event-schedule { /* Hari & jadwal rutin/tanggal */
+      font-size: 1rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--emerald);
+    }
+
+    .event-jam { /* Jam kegiatan */
+      font-size: 1.15rem;
+      font-weight: 900;
+      color: var(--gold);
+      background: rgba(7, 16, 33, 0.65);
+      border: 1px solid rgba(251, 191, 36, 0.35);
+      padding: 4px 14px;
+      border-radius: 999px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .event-judul { /* Judul kajian atau kegiatan */
+      font-size: 2rem;
+      font-weight: 900;
+      line-height: 1.2;
+      color: var(--text-primary);
+      margin-top: 10px;
+    }
+
+    .event-middle { /* Area tengah yang berisi pemateri, peserta, dan catatan dengan huruf proporsional */
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 12px;
+      padding: 16px 22px;
+      border-radius: 16px;
+      background: rgba(7, 16, 33, 0.45);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+    }
+
+    .event-meta-row { /* Baris label dan nilai rincian */
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 8px;
+      font-size: 1.3rem;
+      line-height: 1.35;
+      color: var(--text-primary);
+    }
+
+    .event-meta-label { /* Label Pemateri / Peserta */
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--emerald);
+      min-width: 112px;
+    }
+
+    .event-meta-value { /* Nilai Pemateri / Peserta */
+      font-size: 1.32rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .event-catatan { /* Catatan tambahan di bagian tengah bawah */
+      padding-top: 10px;
+      border-top: 1px solid rgba(148, 163, 184, 0.18);
+      font-size: 1.15rem;
+      font-style: italic;
+      font-weight: 600;
+      color: #a7f3d0;
+    }
+
+    .events-empty { /* Pesan jika belum ada data */
+      grid-column: 1 / -1;
+      background: var(--card-bg);
+      border: 1px solid var(--border-subtle);
+      border-radius: 22px;
+      padding: 36px 24px;
+      text-align: center;
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+    }
+
+    .hadith-bar { /* Bilah hadist shahih majelis ilmu di bagian bawah */
+      flex-shrink: 0;
+      padding: 14px 36px;
+      background: var(--bar-bg);
+      border-top: 1px solid var(--border-subtle);
+      backdrop-filter: blur(12px);
+    }
+
+    .hadith-inner { /* Wadah teks hadist */
+      max-width: 1640px;
+      margin: 0 auto;
+      padding-left: 18px;
+      border-left: 4px solid var(--emerald-deep);
+    }
+
+    .hadith-label { /* Label kecil di atas teks hadist */
+      font-size: 0.78rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--gold);
+      margin-bottom: 3px;
+    }
+
+    #hadith-ilmu-text { /* Isi hadist shahih majelis ilmu */
+      font-size: 1.28rem;
+      font-weight: 600;
+      font-style: italic;
+      line-height: 1.35;
+      color: var(--text-primary);
+      transition: opacity 0.35s ease;
+    }
+
+    @media (max-width: 1100px) { /* Penyesuaian layar menengah */
+      .events-grid,
+      .events-grid.two-items {
+        grid-template-columns: 1fr;
+      }
+      .event-judul {
+        font-size: 1.45rem;
+      }
+      .event-meta-row,
+      .event-meta-value {
+        font-size: 1.1rem;
+      }
+      #hadith-ilmu-text {
+        font-size: 1.08rem;
+      }
+    }
+
+    @media (max-width: 700px) { /* Penyesuaian layar sempit */
+      html, body {
+        overflow: auto;
+        height: auto;
+      }
+      .tv-layout {
+        height: auto;
+        min-height: 100vh;
+      }
+      .stage-wrap {
+        padding: 20px 18px;
+      }
+      .hadith-bar {
+        padding: 14px 18px;
+      }
+    }
+  </style> <!-- Akhir blok gaya CSS -->
+</head> <!-- Akhir bagian head -->
+<body> <!-- Awal isi halaman -->
+  <div id="tv-bg" class="tv-bg"></div> <!-- Lapisan latar belakang -->
+
+  <div class="tv-layout"> <!-- Wadah utama layar TV -->
+    <main class="stage-wrap"> <!-- Konten utama ringkas -->
+      <div class="top-bar"> <!-- Judul ringkas & info singkat -->
+        <h1 class="section-title">Pengumuman Kegiatan &amp; Kajian Rutin</h1>
+        <div id="kegiatan-badge" class="section-badge">Masjid Al-Iman</div>
+      </div>
+
+      <section id="kegiatan-grid" class="events-grid"></section> <!-- Grid kartu kegiatan -->
+    </main>
+
+    <footer class="hadith-bar"> <!-- Bilah hadist shahih majelis ilmu -->
+      <div class="hadith-inner">
+        <div class="hadith-label">Hadist Shahih Majelis Ilmu</div>
+        <p id="hadith-ilmu-text">Memuat hadist...</p>
+      </div>
+    </footer>
+  </div>
+
+  <script> // Awal skrip JavaScript kegiatan.html
+    const NEXT_PAGE_AFTER_KEGIATAN_URL = "./tv.html"; // Kembali ke tv.html setelah tampil
+    const KEGIATAN_DISPLAY_DURATION_MS = 20000; // Durasi tampil 20 detik
+    const FETCH_TIMEOUT_MS = 4500; // Batas waktu tunggu fetch CSV
+    const KEGIATAN_CACHE_KEY = "kegiatan_masjid_rows_cache_v1"; // Kunci cache lokal
+
+    const HADIST_MAJELIS_ILMU = [
+      "Barang siapa menempuh jalan untuk mencari ilmu, maka Allah akan memudahkan baginya jalan menuju surga. (HR. Muslim no. 2699)",
+      "Tidaklah suatu kaum berkumpul di salah satu rumah Allah sambil membaca Kitabullah dan saling mempelajarinya, melainkan turun kepada mereka ketenangan, diliputi rahmat, dikelilingi para malaikat, dan Allah menyebut-nyebut mereka di hadapan makhluk yang ada di sisi-Nya. (HR. Muslim no. 2699)",
+      "Barang siapa yang Allah kehendaki kebaikan baginya, maka Allah akan memahamkannya dalam urusan agama. (HR. Bukhari no. 71 & Muslim no. 1037)"
+    ];
+
+    let hadithIdx = 0;
+
+    function rotateHadithIlmu() { // Mengganti hadist majelis ilmu secara bergantian
+      const el = document.getElementById("hadith-ilmu-text");
+      if (!el) return;
+      el.style.opacity = 0;
+      setTimeout(() => {
+        el.textContent = HADIST_MAJELIS_ILMU[hadithIdx];
+        el.style.opacity = 1;
+        hadithIdx = (hadithIdx + 1) % HADIST_MAJELIS_ILMU.length;
+      }, 300);
+    }
+
+    function padZero(num) { // Format angka 2 digit
+      return String(num).padStart(2, "0");
+    }
+
+    function getTodayISO(dateObj = new Date()) { // Tanggal lokal YYYY-MM-DD
+      return `${dateObj.getFullYear()}-${padZero(dateObj.getMonth() + 1)}-${padZero(dateObj.getDate())}`;
+    }
+
+    function updateBadge() { // Memperbarui badge ringkas dengan tanggal hari ini
+      const badgeEl = document.getElementById("kegiatan-badge");
+      if (!badgeEl) return;
+      const now = new Date();
+      const tglStr = now.toLocaleDateString("id-ID", {
+        weekday: "long",
+        day: "numeric",
+        month: "long",
+        year: "numeric",
+      });
+      badgeEl.textContent = `Masjid Al-Iman • ${tglStr}`;
+    }
+
+    function parseCSV(csvText) { // Parsing CSV dengan dukungan tanda kutip ganda
+      const lines = String(csvText || "")
+        .replace(/\r\n/g, "\n")
+        .replace(/\r/g, "\n")
+        .split("\n")
+        .map((line) => line.trim())
+        .filter((line) => line.length > 0);
+
+      if (lines.length < 2) return [];
+
+      const splitRow = (rowStr) => {
+        const result = [];
+        let current = "";
+        let inQuotes = false;
+
+        for (let i = 0; i < rowStr.length; i++) {
+          const ch = rowStr[i];
+          const nextCh = rowStr[i + 1];
+          if (ch === '"' && inQuotes && nextCh === '"') {
+            current += '"';
+            i++;
+          } else if (ch === '"') {
+            inQuotes = !inQuotes;
+          } else if (ch === "," && !inQuotes) {
+            result.push(current.trim());
+            current = "";
+          } else {
+            current += ch;
+          }
+        }
+        result.push(current.trim());
+        return result;
+      };
+
+      const headers = splitRow(lines[0]).map((h) => h.replace(/^\uFEFF/, "").trim().toLowerCase());
+      return lines.slice(1).map((line) => {
+        const cols = splitRow(line);
+        const obj = {};
+        headers.forEach((h, idx) => {
+          obj[h] = cols[idx] !== undefined ? cols[idx] : "";
+        });
+        return obj;
+      });
+    }
+
+    function filterActiveEvents(rows) { // Menyaring kegiatan rutin atau kegiatan bertanggal >= hari ini
+      const todayISO = getTodayISO();
+      return (Array.isArray(rows) ? rows : []).filter((r) => {
+        const judul = String(r.judul_kegiatan || "").trim();
+        if (!judul) return false;
+        const tgl = String(r.tanggal || "").trim();
+        const isIsoDate = /^\d{4}-\d{2}-\d{2}$/.test(tgl);
+        if (!isIsoDate) return true;
+        return tgl >= todayISO;
+      });
+    }
+
+    function renderKegiatan(rows) { // Merender kartu kegiatan dengan rincian di bagian tengah
+      const grid = document.getElementById("kegiatan-grid");
+      if (!grid) return;
+
+      const list = filterActiveEvents(rows).slice(0, 6);
+      grid.classList.remove("single-item", "two-items");
+
+      if (!list.length) {
+        grid.innerHTML = `<div class="events-empty">Belum ada jadwal kajian atau pengumuman kegiatan di jadwal-kegiatan.csv</div>`;
+        return;
+      }
+
+      if (list.length === 1) {
+        grid.classList.add("single-item");
+      } else if (list.length === 2) {
+        grid.classList.add("two-items");
+      }
+
+      grid.innerHTML = list
+        .map((r) => {
+          const hari = String(r.hari || "").trim();
+          const tgl = String(r.tanggal || "").trim();
+          const jadwalText = [hari, tgl].filter(Boolean).join(" • ") || "Agenda Rutin";
+          const jam = String(r.jam || "-").trim() || "-";
+          const judul = String(r.judul_kegiatan || "-").trim();
+          const pemateri = String(r.pemateri || "-").trim() || "-";
+          const peserta = String(r.peserta || "-").trim() || "-";
+          const catatan = String(r.catatan || "").trim();
+
+          return `
+            <article class="event-card">
+              <div>
+                <div class="event-header">
+                  <span class="event-schedule">${jadwalText}</span>
+                  <span class="event-jam">${jam}</span>
+                </div>
+                <h2 class="event-judul">${judul}</h2>
+              </div>
+
+              <div class="event-middle">
+                <div class="event-meta-row">
+                  <span class="event-meta-label">Pemateri</span>
+                  <span class="event-meta-value">: ${pemateri}</span>
+                </div>
+                <div class="event-meta-row">
+                  <span class="event-meta-label">Peserta</span>
+                  <span class="event-meta-value">: ${peserta}</span>
+                </div>
+                ${catatan ? `<div class="event-catatan">${catatan}</div>` : ""}
+              </div>
+            </article>
+          `;
+        })
+        .join("");
+    }
+
+    async function loadKegiatan() { // Memuat cache instan lalu menyegarkan dari ./jadwal-kegiatan.csv
+      updateBadge();
+      const grid = document.getElementById("kegiatan-grid");
+      let hasCache = false;
+
+      try {
+        const cachedRaw = localStorage.getItem(KEGIATAN_CACHE_KEY);
+        if (cachedRaw) {
+          const cachedRows = JSON.parse(cachedRaw);
+          if (Array.isArray(cachedRows) && cachedRows.length) {
+            renderKegiatan(cachedRows);
+            hasCache = true;
+          }
+        }
+      } catch (err) {
+        // Abaikan jika localStorage tidak tersedia
+      }
+
+      try {
+        const fetchOptions = { cache: "no-store" };
+        if (typeof AbortSignal !== "undefined" && typeof AbortSignal.timeout === "function") {
+          fetchOptions.signal = AbortSignal.timeout(FETCH_TIMEOUT_MS);
+        }
+
+        const res = await fetch(`./jadwal-kegiatan.csv?v=${Date.now()}`, fetchOptions);
+        if (!res.ok) throw new Error("Gagal memuat jadwal-kegiatan.csv");
+        const text = await res.text();
+        const rows = parseCSV(text);
+
+        try {
+          localStorage.setItem(KEGIATAN_CACHE_KEY, JSON.stringify(rows));
+        } catch (err) {
+          // Abaikan jika gagal menyimpan cache
+        }
+
+        renderKegiatan(rows);
+      } catch (err) {
+        if (!hasCache && grid) {
+          grid.innerHTML = `<div class="events-empty">Gagal memuat jadwal-kegiatan.csv</div>`;
+        }
+      }
+    }
+
+    (function resolveBackgroundImage() { // Mencari gambar latar yang tersedia di ./img/
+      const candidates = ["./img/bg-masjid.jpg", "./img/bg-masjid.png", "./img/bg-masjid.jpeg", "./img/mosque1.png"];
+      const bgEl = document.getElementById("tv-bg");
+      if (!bgEl) return;
+
+      function tryNext(idx) {
+        if (idx >= candidates.length) return;
+        const probe = new Image();
+        probe.onload = () => {
+          bgEl.style.setProperty("--bg-img", `url("${candidates[idx]}")`);
+        };
+        probe.onerror = () => tryNext(idx + 1);
+        probe.src = `${candidates[idx]}?v=${Date.now()}`;
+      }
+
+      tryNext(0);
+    })();
+
+    rotateHadithIlmu();
+    setInterval(rotateHadithIlmu, 8000);
+    loadKegiatan();
+
+    setTimeout(() => {
+      window.location.href = `${NEXT_PAGE_AFTER_KEGIATAN_URL}?v=${Date.now()}`;
+    }, KEGIATAN_DISPLAY_DURATION_MS);
+  </script> <!-- Akhir skrip JavaScript -->
+</body> <!-- Akhir isi halaman -->
+</html> <!-- Akhir dokumen HTML -->

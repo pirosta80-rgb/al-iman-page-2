@@ -944,12 +944,12 @@
     rotateHadist(); // Tampilkan hadist pertama segera saat dimuat
 
     // ============================================================================ // Pembatas bagian rotasi halaman
-    // >>> [ROTASI JAM MASJID - KEMBALI KE tv.html] <<< // Penanda logika rotasi ke tv.html
+    // >>> [ROTASI JAM MASJID - LANJUT KE kegiatan.html] <<< // Penanda logika rotasi ke kegiatan.html
     // ============================================================================ // Pembatas bagian rotasi halaman
     const JAM_MASJID_DURATION_MS = 35000; // Durasi tampil 35 detik agar seluruh informasi sempat terbaca
-    setTimeout(() => { // Jadwalkan perpindahan ke tv.html
-      if (isAdzanWaitActive) return; // Tahan rotasi ke tv.html selama hitung mundur menjelang adzan berlangsung
-      window.location.href = `./tv.html?v=${Date.now()}`; // Pindah ke tv.html dengan cache-buster
+    setTimeout(() => { // Jadwalkan perpindahan ke kegiatan.html
+      if (isAdzanWaitActive) return; // Tahan rotasi ke kegiatan.html selama hitung mundur menjelang adzan berlangsung
+      window.location.href = `./kegiatan.html?v=${Date.now()}`; // Pindah ke kegiatan.html sebelum kembali ke tv.html
     }, JAM_MASJID_DURATION_MS); // Waktu tunggu sebelum rotasi
   </script> <!-- Akhir skrip JavaScript -->
 </body> <!-- Akhir isi halaman -->
