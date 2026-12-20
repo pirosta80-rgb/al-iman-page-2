@@ -12,7 +12,7 @@
       --danger: #f87171; /* Warna merah terang untuk peringatan detik akhir */
     }
 
-    * { /* Selector universal untuk seluruh elemen HTML */
+    *, *::before, *::after { /* Selector universal untuk seluruh elemen HTML */
       margin: 0; /* Menghapus margin bawaan browser */
       padding: 0; /* Menghapus padding bawaan browser */
       box-sizing: border-box; /* Menghitung border dan padding di dalam lebar/tinggi elemen */
@@ -157,10 +157,6 @@
     const isSubuh = sholatParam === "subuh" || sholatParam === "fajr"; // Mengecek apakah waktu sholat yang aktif adalah Subuh
     const IQOMAH_SECONDS = isSubuh ? IQOMAH_SECONDS_SUBUH : IQOMAH_SECONDS_OTHER; // Menentukan durasi iqomah sesuai jenis sholat
 
-    function isFriday() { // Mengecek apakah hari ini adalah hari Jum'at (getDay() === 5)
-      return new Date().getDay() === 5;
-    }
-
     function normalizePrayerKey(name) { // Menyamakan variasi penulisan nama sholat menjadi kunci standar
       const n = (name || "").trim().toLowerCase(); // Normalisasi teks input menjadi huruf kecil tanpa spasi tepi
       if (n === "subuh" || n === "fajr") return "subuh"; // Pemetaan Subuh / Fajr ke awalan kolom subuh_imam
@@ -169,6 +165,27 @@
       if (n === "maghrib" || n === "magrib") return "maghrib"; // Pemetaan Maghrib dan variasinya ke awalan maghrib_imam
       if (n === "isya" || n === "isha") return "isya"; // Pemetaan Isya dan variasinya ke awalan isya_imam
       return n; // Mengembalikan teks asli jika tidak cocok dengan daftar standar
+    }
+
+    function isFridayDhuhr() { // Mengecek apakah sedang berada pada jendela Dzuhur di hari Jum'at (no-beep khusus Dzuhur Jum'at)
+      const now = new Date();
+      if (now.getDay() !== 5) return false;
+
+      const prayerKey = normalizePrayerKey(sholatParam);
+      if (prayerKey !== "dzuhur") return false;
+
+      try {
+        const jadwal = JSON.parse(localStorage.getItem("jadwalSholat") || "null");
+        const dzuhurTime = jadwal?.Dzuhur;
+        if (!dzuhurTime) return true;
+
+        const [dh, dm] = dzuhurTime.split(":").map(Number);
+        const nowMins = now.getHours() * 60 + now.getMinutes();
+        const dzuhurMins = dh * 60 + dm;
+        return nowMins >= dzuhurMins - 5 && nowMins <= dzuhurMins + 45;
+      } catch (err) {
+        return true;
+      }
     }
 
     function formatLocalDateYmd(dateObj = new Date()) { // Mengubah objek Date menjadi format YYYY-MM-DD sesuai waktu lokal perangkat
@@ -284,7 +301,7 @@
     const sndDone = document.getElementById("snd-done"); // Elemen audio beep akhir
 
     function playBeep(frequency = 440, duration = 0.2) { // Generator bunyi cadangan menggunakan Web Audio API
-      if (isFriday()) return; // Hilangkan bunyi cadangan khusus pada hari Jum'at
+      if (isFridayDhuhr()) return; // Hilangkan bunyi cadangan khusus Dzuhur hari Jum'at
       try { // Menjaga agar tidak error jika Web Audio diblokir browser
         const AudioCtx = window.AudioContext || window.webkitAudioContext; // Mengambil konstruktor AudioContext
         if (!AudioCtx) return; // Keluar jika browser tidak mendukung Web Audio API
@@ -308,8 +325,8 @@
       }
     }
 
-    function playAudioFile(audioEl, fallbackFreq = 660, fallbackDur = 0.2) { // Memutar file audio dengan fallback Web Audio API (non-Jum'at)
-      if (isFriday()) return; // Hilangkan seluruh bunyi beep iqomah khusus pada hari Jum'at
+    function playAudioFile(audioEl, fallbackFreq = 660, fallbackDur = 0.2) { // Memutar file audio dengan fallback Web Audio API (senyap khusus Dzuhur Jum'at)
+      if (isFridayDhuhr()) return; // Hilangkan seluruh bunyi beep iqomah khusus Dzuhur hari Jum'at
       if (!audioEl) { // Jika elemen <audio> tidak ditemukan
         playBeep(fallbackFreq, fallbackDur); // Memutar nada cadangan
         return; // Keluar dari fungsi
@@ -345,11 +362,11 @@
       }
 
       if (remainingSec <= 5 && remainingSec > 0) { // Saat tersisa 5 detik terakhir
-        playAudioFile(sndTick, 660, 0.1); // Memutar bunyi beep tiap detik (otomatis terlewati di hari Jum'at)
+        playAudioFile(sndTick, 660, 0.1); // Memutar bunyi beep tiap detik (otomatis terlewati di Dzuhur Jum'at)
       }
 
       if (remainingSec === 0) { // Saat hitung mundur iqomah mencapai 00:00
-        playAudioFile(sndDone, 880, 1.5); // Memutar bunyi beep penanda selesai (otomatis terlewati di hari Jum'at)
+        playAudioFile(sndDone, 880, 1.5); // Memutar bunyi beep penanda selesai (otomatis terlewati di Dzuhur Jum'at)
         clearInterval(countdownInterval); // Menghentikan interval hitung mundur
         if (statusEl) { // Jika elemen status tersedia
           statusEl.textContent = "Luruskan & Rapatkan Shaf • Sholat Dimulai"; // Memperbarui pesan status akhir

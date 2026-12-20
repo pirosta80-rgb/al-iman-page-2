@@ -20,7 +20,7 @@
       --text-muted: #94a3b8; /* Warna teks redup */
     }
 
-    * { /* Selector universal untuk seluruh elemen HTML */
+    *, *::before, *::after { /* Selector universal untuk seluruh elemen HTML */
       margin: 0; /* Menghapus margin bawaan browser */
       padding: 0; /* Menghapus padding bawaan browser */
       box-sizing: border-box; /* Menghitung padding dan border di dalam lebar/tinggi elemen */
@@ -527,8 +527,24 @@
     let preAdzanBeepInterval = null; // Menyimpan referensi interval beep 10 detik awal
     let wakeLockSentinel = null; // Menyimpan referensi Screen Wake Lock agar layar TV tidak mati
 
-    function isFriday() { // Mengecek apakah hari ini adalah hari Jum'at (getDay() === 5)
-      return new Date().getDay() === 5;
+    function isFridayDhuhr() { // Mengecek apakah sedang berada pada jendela waktu Dzuhur di hari Jum'at (no-beep khusus Dzuhur Jum'at)
+      const now = new Date();
+      if (now.getDay() !== 5) return false;
+
+      try {
+        const jadwal = JSON.parse(localStorage.getItem("jadwalSholat") || "null");
+        const dzuhurTime = jadwal?.Dzuhur;
+        if (!dzuhurTime) return false;
+
+        const [dh, dm] = dzuhurTime.split(":").map(Number);
+        const nowMins = now.getHours() * 60 + now.getMinutes();
+        const dzuhurMins = dh * 60 + dm;
+        const leadMins = REMINDER_LEAD_MINUTES.Dzuhur ?? 5;
+
+        return nowMins >= dzuhurMins - leadMins && nowMins <= dzuhurMins + 45;
+      } catch (err) {
+        return false;
+      }
     }
 
     async function requestScreenWakeLock() { // Meminta izin menjaga layar tetap menyala
@@ -554,8 +570,8 @@
       }
     });
 
-    function playFallbackBeep(frequency = 660, duration = 0.1) { // Nada cadangan Web Audio API (non-Jum'at)
-      if (isFriday()) return; // Hilangkan bunyi cadangan khusus pada hari Jum'at
+    function playFallbackBeep(frequency = 660, duration = 0.1) { // Nada cadangan Web Audio API (senyap khusus Dzuhur Jum'at)
+      if (isFridayDhuhr()) return; // Hilangkan bunyi cadangan khusus Dzuhur hari Jum'at
       try { // Blok aman agar tidak error saat audio diblokir browser
         const AudioCtx = window.AudioContext || window.webkitAudioContext; // Ambil konstruktor AudioContext
         if (!AudioCtx) return; // Keluar jika tidak tersedia
@@ -579,8 +595,8 @@
       }
     }
 
-    function playSingleTickSound() { // Memainkan satu kali bunyi beep.wav (non-Jum'at)
-      if (isFriday()) return; // Hilangkan bunyi beep khusus pada hari Jum'at
+    function playSingleTickSound() { // Memainkan satu kali bunyi beep.wav (senyap khusus Dzuhur Jum'at)
+      if (isFridayDhuhr()) return; // Hilangkan bunyi beep khusus Dzuhur hari Jum'at
       const audioEl = document.getElementById("snd-reminder"); // Ambil elemen audio beep.wav
       if (!audioEl) { // Jika elemen tidak ditemukan
         playFallbackBeep(660, 0.1); // Pakai nada cadangan 660 Hz (0.1 detik)
@@ -604,16 +620,16 @@
       }
     }
 
-    function playReminderBeep(secondsCount = PRE_ADZAN_BEEP_SECONDS, gapMs = 1000) { // Membunyikan beep hanya selama 10 detik awal (non-Jum'at)
+    function playReminderBeep(secondsCount = PRE_ADZAN_BEEP_SECONDS, gapMs = 1000) { // Membunyikan beep 10 detik awal (senyap khusus Dzuhur Jum'at)
       stopPreAdzanBeep10Sec(); // Pastikan tidak ada interval ganda yang menumpuk
-      if (isFriday()) return; // Hilangkan bunyi beep sebelum adzan khusus pada hari Jum'at
+      if (isFridayDhuhr()) return; // Hilangkan bunyi beep sebelum adzan khusus Dzuhur hari Jum'at
 
       let ticksPlayed = 0; // Penghitung jumlah detik beep yang sudah diputar
       playSingleTickSound(); // Bunyi detik ke-1 (awal)
       ticksPlayed = 1; // Catat sudah 1 detik terbunyi
 
       preAdzanBeepInterval = setInterval(() => { // Jalankan tiap 1 detik
-        if (ticksPlayed >= secondsCount || isFriday()) { // Hentikan jika sudah mencapai batas atau hari Jum'at
+        if (ticksPlayed >= secondsCount || isFridayDhuhr()) { // Hentikan jika sudah mencapai batas atau Dzuhur Jum'at
           stopPreAdzanBeep10Sec(); // Hentikan bunyi
           return; // Keluar dari callback interval
         }
@@ -622,8 +638,8 @@
       }, gapMs); // Interval 1000 ms (1 detik)
     }
 
-    function playWaitDoneBeep() { // Memutar audio penanda saat hitung mundur menjelang adzan selesai (non-Jum'at)
-      if (isFriday()) return; // Hilangkan bunyi selesai hitung mundur adzan khusus pada hari Jum'at
+    function playWaitDoneBeep() { // Memutar audio penanda saat hitung mundur selesai (senyap khusus Dzuhur Jum'at)
+      if (isFridayDhuhr()) return; // Hilangkan bunyi selesai hitung mundur adzan khusus Dzuhur hari Jum'at
       const audioEl = document.getElementById("snd-wait-done"); // Ambil elemen audio beep4.mp3
       if (!audioEl) { // Jika tidak ditemukan
         playFallbackBeep(880, 1.5); // Pakai nada cadangan 880 Hz (1.5 detik)
@@ -862,13 +878,13 @@
           const reminderKey = `${todayKey}-${next}-${leadMins}`; // Kunci unik sesi pengingat sebelum adzan
           if (lastReminderKey !== reminderKey) { // Jika sesi ini belum pernah membunyikan beep
             lastReminderKey = reminderKey; // Tandai sesi sudah dimulai
-            playReminderBeep(PRE_ADZAN_BEEP_SECONDS, 1000); // Bunyikan beep 10 detik awal saja (non-Jum'at)
+            playReminderBeep(PRE_ADZAN_BEEP_SECONDS, 1000); // Bunyikan beep 10 detik awal saja (senyap khusus Dzuhur Jum'at)
           }
           if (diffSecsToNext === 1) { // Pada detik terakhir sebelum masuk waktu adzan
             const doneKey = `${todayKey}-${next}-done`; // Kunci unik penanda selesai
             if (lastWaitDoneKey !== doneKey) { // Jika belum diputar
               lastWaitDoneKey = doneKey; // Tandai sudah diputar
-              playWaitDoneBeep(); // Putar bunyi penanda selesai hitung mundur adzan (non-Jum'at)
+              playWaitDoneBeep(); // Putar bunyi penanda selesai hitung mundur adzan (senyap khusus Dzuhur Jum'at)
             }
           }
         } else { // Jika di luar rentang waktu sebelum adzan
@@ -946,7 +962,7 @@
     // ============================================================================ // Pembatas bagian rotasi halaman
     // >>> [ROTASI JAM MASJID - LANJUT KE kegiatan.html] <<< // Penanda logika rotasi ke kegiatan.html
     // ============================================================================ // Pembatas bagian rotasi halaman
-    const JAM_MASJID_DURATION_MS = 35000; // Durasi tampil 35 detik agar seluruh informasi sempat terbaca
+    const JAM_MASJID_DURATION_MS = 45000; // Durasi tampil 45 detik agar seluruh informasi sempat terbaca
     setTimeout(() => { // Jadwalkan perpindahan ke kegiatan.html
       if (isAdzanWaitActive) return; // Tahan rotasi ke kegiatan.html selama hitung mundur menjelang adzan berlangsung
       window.location.href = `./kegiatan.html?v=${Date.now()}`; // Pindah ke kegiatan.html sebelum kembali ke tv.html
