@@ -355,12 +355,15 @@
       const badgeEl = document.getElementById("kegiatan-badge");
       if (!badgeEl) return;
       const now = new Date();
-      const tglStr = now.toLocaleDateString("id-ID", {
-        weekday: "long",
-        day: "numeric",
-        month: "long",
-        year: "numeric",
-      });
+      const tglStr = now
+        .toLocaleDateString("id-ID", {
+          weekday: "long",
+          day: "numeric",
+          month: "long",
+          year: "numeric",
+        })
+        .replace(/^Minggu,/i, "Ahad,")
+        .replace(/^Jumat,/i, "Jum'at,");
       badgeEl.textContent = `Masjid Al-Iman • ${tglStr}`;
     }
 

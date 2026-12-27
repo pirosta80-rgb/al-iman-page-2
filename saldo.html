@@ -469,7 +469,12 @@
 
       function renderTanggal() { // Menampilkan hari, tanggal Masehi, dan tanggal Hijriah
         const now = new Date();
-        document.getElementById("tv-hari").textContent = now.toLocaleDateString("id-ID", { weekday: "long" });
+        const hariRaw = now.toLocaleDateString("id-ID", { weekday: "long" });
+        const hariFormatted = hariRaw
+          .replace(/^Minggu$/i, "Ahad")
+          .replace(/^Jumat$/i, "Jum'at");
+
+        document.getElementById("tv-hari").textContent = hariFormatted;
         document.getElementById("tv-masehi").textContent = now.toLocaleDateString("id-ID", {
           day: "numeric",
           month: "long",

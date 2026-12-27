@@ -743,12 +743,13 @@
     function updateDateTime() { // Memperbarui jam digital, tanggal Masehi, dan tanggal Hijriah
       const now = new Date(); // Waktu lokal saat ini
       document.getElementById("digital-clock").textContent = now.toLocaleTimeString("en-GB"); // Format jam HH:MM:SS
-      document.getElementById("date-display").textContent = now.toLocaleDateString("id-ID", { // Format tanggal Masehi Indonesia
+      const tglMasehi = now.toLocaleDateString("id-ID", { // Format tanggal Masehi Indonesia
         weekday: "long", // Nama hari lengkap
         year: "numeric", // Tahun 4 digit
         month: "long", // Nama bulan lengkap
         day: "numeric" // Tanggal angka
       });
+      document.getElementById("date-display").textContent = tglMasehi.replace(/^Minggu,/i, "Ahad,").replace(/^Jumat,/i, "Jum'at,"); // Ganti Minggu menjadi Ahad dan Jumat menjadi Jum'at
       document.getElementById("hijri-display").textContent = getHijriDate(now); // Tampilkan tanggal Hijriah
     }
 
