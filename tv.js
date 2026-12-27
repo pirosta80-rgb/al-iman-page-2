@@ -135,15 +135,23 @@ function getPrayerStatusInfo(prayerName, nowMinutes, isToday) { // Mengembalikan
   return { text: "Menunggu Waktu", cssClass: "status-upcoming" };
 }
 
+function formatHariIndonesia(dateObj = new Date()) { // Menyeragamkan nama hari sesuai format DKM (Ahad & Jum'at)
+  const raw = dateObj.toLocaleDateString("id-ID", { weekday: "long" });
+  return raw
+    .replace(/^Minggu$/i, "Ahad")
+    .replace(/^Jumat$/i, "Jum'at");
+}
+
 function updateClock() { // Memperbarui jam, tanggal, dan status jadwal secara berkala
   const now = new Date();
   const jamStr = `${padZero(now.getHours())}:${padZero(now.getMinutes())}:${padZero(now.getSeconds())}`;
-  const tglStr = now.toLocaleDateString("id-ID", {
-    weekday: "long",
+  const hariStr = formatHariIndonesia(now);
+  const tglTanpaHari = now.toLocaleDateString("id-ID", {
     day: "numeric",
     month: "long",
     year: "numeric",
   });
+  const tglStr = `${hariStr}, ${tglTanpaHari}`;
 
   if (elJam) elJam.textContent = jamStr;
   if (elTanggal) elTanggal.textContent = tglStr;
