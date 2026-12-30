@@ -4,7 +4,7 @@
   <meta charset="UTF-8" /> <!-- Mengatur encoding karakter UTF-8 -->
   <meta name="viewport" content="width=device-width, initial-scale=1.0" /> <!-- Mengatur viewport responsif untuk layar TV -->
   <title>Kegiatan &amp; Kajian - Masjid Al-Iman</title> <!-- Judul halaman -->
-  <style> /* Awal blok gaya CSS internal senada tampilan Rawatib */
+<style> /* Awal blok gaya CSS internal senada tampilan Rawatib */
     :root { /* Variabel warna utama */
       --bg-base: #071021; /* Warna dasar gelap */
       --card-bg: rgba(15, 23, 42, 0.80); /* Latar kartu semi-transparan */
@@ -18,7 +18,7 @@
       --text-muted: #94a3b8; /* Warna teks redup */
     }
 
-    * { /* Reset margin, padding, dan box-sizing */
+    *, *::before, *::after { /* Reset margin, padding, dan box-sizing */
       margin: 0;
       padding: 0;
       box-sizing: border-box;
@@ -82,7 +82,7 @@
     .section-title { /* Kotak judul senada kartu & badge agar tulisan kontras di atas latar terang */
       display: inline-flex;
       align-items: center;
-      font-size: 1.55rem;
+      font-size: clamp(1.55rem, 2vw, 2.1rem);
       font-weight: 900;
       letter-spacing: 0.02em;
       color: var(--text-primary);
@@ -98,7 +98,7 @@
     .section-badge { /* Badge keterangan masjid & tanggal */
       padding: 7px 16px;
       border-radius: 999px;
-      font-size: 0.92rem;
+      font-size: clamp(0.95rem, 1.15vw, 1.2rem);
       font-weight: 800;
       color: var(--emerald);
       background: rgba(15, 23, 42, 0.84);
@@ -128,13 +128,13 @@
       border: 1px solid var(--border-subtle);
       border-top: 4px solid var(--emerald);
       border-radius: 22px;
-      padding: 24px 30px;
+      padding: 26px 32px;
       backdrop-filter: blur(12px);
       box-shadow: 0 14px 32px rgba(0, 0, 0, 0.34);
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      gap: 16px;
+      gap: 18px;
       height: 100%;
     }
 
@@ -147,7 +147,7 @@
     }
 
     .event-schedule { /* Hari & jadwal rutin/tanggal */
-      font-size: 1rem;
+      font-size: clamp(1.1rem, 1.35vw, 1.55rem);
       font-weight: 800;
       text-transform: uppercase;
       letter-spacing: 0.06em;
@@ -155,31 +155,31 @@
     }
 
     .event-jam { /* Jam kegiatan */
-      font-size: 1.15rem;
+      font-size: clamp(1.2rem, 1.45vw, 1.65rem);
       font-weight: 900;
       color: var(--gold);
       background: rgba(7, 16, 33, 0.65);
       border: 1px solid rgba(251, 191, 36, 0.35);
-      padding: 4px 14px;
+      padding: 5px 16px;
       border-radius: 999px;
       font-variant-numeric: tabular-nums;
     }
 
     .event-judul { /* Judul kajian atau kegiatan */
-      font-size: 2rem;
+      font-size: clamp(2.15rem, 3.1vw, 3.35rem);
       font-weight: 900;
-      line-height: 1.2;
+      line-height: 1.18;
       color: var(--text-primary);
       margin-top: 10px;
     }
 
-    .event-middle { /* Area tengah yang berisi pemateri, peserta, dan catatan dengan huruf proporsional */
+    .event-middle { /* Area tengah yang berisi pemateri, peserta, dan catatan dengan huruf besar & jelas di TV */
       flex: 1;
       display: flex;
       flex-direction: column;
       justify-content: center;
-      gap: 12px;
-      padding: 16px 22px;
+      gap: 14px;
+      padding: 20px 26px;
       border-radius: 16px;
       background: rgba(7, 16, 33, 0.45);
       border: 1px solid rgba(148, 163, 184, 0.16);
@@ -189,31 +189,33 @@
       display: flex;
       flex-wrap: wrap;
       align-items: baseline;
-      gap: 8px;
-      font-size: 1.3rem;
-      line-height: 1.35;
+      gap: 10px;
+      font-size: clamp(1.65rem, 2.25vw, 2.65rem);
+      line-height: 1.38;
       color: var(--text-primary);
     }
 
-    .event-meta-label { /* Label Pemateri / Peserta */
-      font-size: 1.15rem;
+    .event-meta-label { /* Label Pemateri / Jam / Peserta */
+      font-size: clamp(1.6rem, 2.2vw, 2.55rem);
       font-weight: 800;
       color: var(--emerald);
-      min-width: 112px;
+      min-width: 150px;
     }
 
-    .event-meta-value { /* Nilai Pemateri / Peserta */
-      font-size: 1.32rem;
+    .event-meta-value { /* Nilai Pemateri / Jam / Peserta */
+      font-size: clamp(1.7rem, 2.35vw, 2.75rem);
       font-weight: 700;
       color: var(--text-primary);
     }
 
     .event-catatan { /* Catatan tambahan di bagian tengah bawah */
-      padding-top: 10px;
-      border-top: 1px solid rgba(148, 163, 184, 0.18);
-      font-size: 1.15rem;
+      padding-top: 14px;
+      margin-top: 2px;
+      border-top: 1px solid rgba(148, 163, 184, 0.22);
+      font-size: clamp(1.35rem, 1.85vw, 2.15rem);
       font-style: italic;
       font-weight: 600;
+      line-height: 1.4;
       color: #a7f3d0;
     }
 
@@ -224,7 +226,7 @@
       border-radius: 22px;
       padding: 36px 24px;
       text-align: center;
-      font-size: 1.2rem;
+      font-size: clamp(1.35rem, 1.8vw, 1.9rem);
       font-weight: 700;
       color: var(--text-secondary);
     }
@@ -245,7 +247,7 @@
     }
 
     .hadith-label { /* Label kecil di atas teks hadist */
-      font-size: 0.78rem;
+      font-size: 0.85rem;
       font-weight: 800;
       text-transform: uppercase;
       letter-spacing: 0.12em;
@@ -254,7 +256,7 @@
     }
 
     #hadith-ilmu-text { /* Isi hadist shahih majelis ilmu */
-      font-size: 1.28rem;
+      font-size: clamp(1.25rem, 1.55vw, 1.7rem);
       font-weight: 600;
       font-style: italic;
       line-height: 1.35;
@@ -268,14 +270,19 @@
         grid-template-columns: 1fr;
       }
       .event-judul {
-        font-size: 1.45rem;
+        font-size: 1.75rem;
       }
       .event-meta-row,
+      .event-meta-label,
       .event-meta-value {
-        font-size: 1.1rem;
+        font-size: 1.3rem;
+        min-width: 115px;
+      }
+      .event-catatan {
+        font-size: 1.15rem;
       }
       #hadith-ilmu-text {
-        font-size: 1.08rem;
+        font-size: 1.12rem;
       }
     }
 
@@ -295,7 +302,7 @@
         padding: 14px 18px;
       }
     }
-  </style> <!-- Akhir blok gaya CSS -->
+  </style></style> <!-- Akhir blok gaya CSS -->
 </head> <!-- Akhir bagian head -->
 <body> <!-- Awal isi halaman -->
   <div id="tv-bg" class="tv-bg"></div> <!-- Lapisan latar belakang -->
